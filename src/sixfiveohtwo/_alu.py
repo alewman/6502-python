@@ -80,11 +80,13 @@ class ALUMixin:
         """ADC -- A + M + C -> A, C (PM p. B-3)."""
         p = self.p
         self.a, self.p = add(self.a, self._read(address), p, p & self._decimal_mode)
+        self._v_late = True  # V lands in the next cycle (DIE: set_overflow)
 
     def _op_sbc(self, address: int) -> None:
         """SBC -- A - M - (1 - C) -> A (PM p. B-24)."""
         p = self.p
         self.a, self.p = subtract(self.a, self._read(address), p, p & self._decimal_mode)
+        self._v_late = True  # V lands in the next cycle (DIE: set_overflow)
 
     def _op_and(self, address: int) -> None:
         """AND -- A AND M -> A (PM p. B-3)."""

@@ -68,6 +68,16 @@ class CoreMixin:
         # Cycles a step adds to its opcode's base count: a page crossed by an
         # indexed read, a branch taken.
         self._extra = 0
+        #: True during an opcode fetch: the chip's SYNC pin (HM section
+        #: 1.4.2.3, "SYNC Signal"). A bus callback reads it to tell the opcode
+        #: fetch from every other read; between steps it is False.
+        self.sync = False
+        # The last instruction writes V in the cycle after its own last one
+        # (the next opcode fetch), so an SO edge in that cycle is lost:
+        # set_overflow. Set by ADC, SBC, USBC, ARR, RRA, ISC and CLV, cleared
+        # once the next opcode fetch is over. DIE: perfect6502, see
+        # docs/validation.md, "SO and SYNC against perfect6502".
+        self._v_late = False
 
     # -- fetch -------------------------------------------------------------
 

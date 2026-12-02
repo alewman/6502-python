@@ -51,6 +51,7 @@ class UndocumentedMixin:
         value, p = _ror(self._modify(address, self._read(address)), self.p)
         self._write(address, value)
         self.a, self.p = add(self.a, value, p, p & self._decimal_mode)
+        self._v_late = True  # V lands in the next cycle (DIE: set_overflow)
 
     def _op_dcp(self, address: int) -> None:
         """DCP -- DEC M, then CMP M (NMS p. 22)."""
@@ -64,6 +65,7 @@ class UndocumentedMixin:
         self._write(address, value)
         p = self.p
         self.a, self.p = subtract(self.a, value, p, p & self._decimal_mode)
+        self._v_late = True  # V lands in the next cycle (DIE: set_overflow)
 
     # -- loads and stores of two registers -------------------------------
 
@@ -117,6 +119,7 @@ class UndocumentedMixin:
             p |= C
         self.a = result
         self.p = p
+        self._v_late = True  # V lands in the next cycle (DIE: set_overflow)
 
     def _op_sbx(self, address: int) -> None:
         """SBX -- (A AND X) - #imm -> X, C as for CMP, no decimal (NMS p. 35)."""
@@ -129,6 +132,7 @@ class UndocumentedMixin:
         """USBC -- $EB, the same operation as SBC #imm (NMS p. 40)."""
         p = self.p
         self.a, self.p = subtract(self.a, self._read(address), p, p & self._decimal_mode)
+        self._v_late = True  # V lands in the next cycle (DIE: set_overflow)
 
     # -- unstable: magic constant (NMS p. 60) ----------------------------
 

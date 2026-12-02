@@ -181,6 +181,7 @@ class ControlMixin:
         """CLV -- 0 -> V (PM p. B-11)."""
         self._read_pc()
         self.p &= ~V
+        self._v_late = True  # V is cleared in the next cycle (DIE: set_overflow)
 
     def _op_cli(self) -> None:
         """CLI -- 0 -> I, one instruction late for a waiting IRQ (PM p. B-10)."""
@@ -203,9 +204,10 @@ class ControlMixin:
 
     # -- software and hardware interrupts ----------------------------------
 
-    def _interrupt(self, vector: int, pushed_p: int) -> None:
+    def _interrupt(self, vector: int, b: int) -> None:
         # Shared by BRK, IRQ and NMI after their first two cycles: PCH, PCL
         # and P pushed, I set, then the vector (HM p. A-11; NMS pp. 82-83).
+        # ``b`` is the B bit of the pushed P: B for BRK, 0 for IRQ and NMI.
         pc = self.pc
         self._push(pc >> 8)
         self._push(pc & 0xFF)
@@ -215,7 +217,9 @@ class ControlMixin:
             # (NESdev, "CPU interrupts", "Interrupt hijacking").
             self._requests &= ~NMI_LATCH
             vector = VECTOR_NMI
-        self._push(pushed_p)
+        # P is taken as the push cycle starts, so an SO edge during the PCH or
+        # PCL push is in the byte (DIE: perfect6502, set_overflow).
+        self._push(((self.p | U) & ~B) | b)
         self.p |= I
         low = self._read(vector)
         self.pc = (self._read(vector + 1) << 8) | low
@@ -226,7 +230,7 @@ class ControlMixin:
     def _op_brk(self) -> None:
         """BRK -- push PC + 2 and P with B set, jump through $FFFE (PM p. B-8)."""
         self._fetch()  # the byte after BRK is skipped: the return address is PC + 2
-        self._interrupt(VECTOR_IRQ, self.p | B | U)
+        self._interrupt(VECTOR_IRQ, B)
 
     def _op_rti(self) -> None:
         """RTI -- pull P, then PC (PM p. B-23)."""
@@ -245,11 +249,17 @@ class ControlMixin:
         # second read -- see docs/validation.md, "Divergences").
         self._polled_i = None
         pc = self.pc
+        # SYNC is high in the first read, the fetch whose opcode is dropped
+        # (DIE: perfect6502, docs/validation.md); a late V write of the last
+        # instruction lands in that cycle (set_overflow).
+        self.sync = True
         self._read(pc)
+        self.sync = False
+        self._v_late = False
         self._read(pc)
         if vector == VECTOR_NMI:
             self._requests &= ~NMI_LATCH
-        self._interrupt(vector, (self.p | U) & ~B)
+        self._interrupt(vector, 0)
         self._polled = NO_POLL
         self._deferred = None
         return 7
@@ -264,7 +274,13 @@ class ControlMixin:
         self.halted = False
         self._polled_i = None
         pc = self.pc
+        # SYNC high in the first of the seven cycles: DIE (perfect6502, after
+        # its power-on reset; a reset during execution was not simulated).
+        # Clearing a late V write there, as an interrupt entry does: HYPOTHESIS.
+        self.sync = True
         self._read(pc)
+        self.sync = False
+        self._v_late = False
         self._read(pc)
         for _ in range(3):
             self._read(STACK | self.s)

@@ -95,7 +95,12 @@ class MOS6502(
 
     def _execute(self) -> int:
         pc = self.pc
+        # SYNC is high for exactly the opcode fetch (DOC: HM section 1.4.2.3;
+        # DIE: perfect6502, docs/validation.md).
+        self.sync = True
         opcode = self._read(pc)
+        self.sync = False
+        self._v_late = False  # the last instruction's late V write is done
         self.pc = (pc + 1) & 0xFFFF
         handler, mode, cycles = self._table[opcode]
         if mode is None:
@@ -110,8 +115,43 @@ class MOS6502(
 
     def _halted(self) -> int:
         # JAM has stopped the processor: it reads $FFFF every cycle until reset.
+        # SYNC stays low (DIE: perfect6502, docs/validation.md).
         self._read(0xFFFF)
         return 1
+
+    # -- the SO input ----------------------------------------------------
+
+    #: Whether the package has an SO pin. The 40-pin MCS6502 does (HM section
+    #: 1.4.2.4); a variant whose package leaves it out (``MOS6510``,
+    #: ``MOS7501``) says False, and :meth:`set_overflow` refuses.
+    has_so_pin = True
+
+    def set_overflow(self) -> None:
+        """A falling edge on SO, the Set Overflow input: set V.
+
+        "This pin sets the overflow flag on a negative transition from TTL one
+        to TTL zero" (HM section 1.4.2.4); the arithmetic still writes V too.
+        Call it from inside the bus callback of the cycle in which the edge
+        falls, or between steps for an edge that falls before the next opcode
+        fetch is over (it counts as falling in that fetch). V is set at once,
+        so the rest of the instruction sees it, with one exception: ADC, SBC,
+        USBC, ARR, RRA, ISC and CLV write V in the cycle after their last (the
+        next opcode fetch, or an interrupt entry's first cycle), and an edge
+        in that cycle is lost under their result. Every other instruction
+        writes V in its own cycles, which the order of the Python already
+        gives: an edge before the write is overwritten, one after it stays.
+        DIE: perfect6502 (MIT, 09fc542) run as a closed box, every V-reading
+        and V-writing instruction against an edge in each half-cycle
+        (docs/validation.md, "SO and SYNC against perfect6502").
+
+        The 1541 disk drive wires "byte ready" here and waits with
+        ``BVC *``: a branch sees an edge that falls by the end of its opcode
+        fetch, not one in its operand fetch (DIE, as above).
+        """
+        if not self.has_so_pin:
+            raise TypeError(f"{type(self).__name__} has no SO pin")
+        if not self._v_late:
+            self.p |= V
 
     # -- state -----------------------------------------------------------
 
@@ -148,6 +188,11 @@ class MOS6502(
         )
         self._restore_poll(state)
         self._extra = 0
+        # Not in CPUState: whether the last instruction's V write is still to
+        # come (set_overflow). A restore assumes it is done, so an SO edge
+        # between a restore and the next fetch sets V even after ADC.
+        self.sync = False
+        self._v_late = False
 
 
 class RP2A03(MOS6502):
