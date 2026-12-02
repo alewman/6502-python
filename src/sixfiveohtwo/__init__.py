@@ -47,6 +47,14 @@ from sixfiveohtwo.trace import (
     step_record_to_dict,
     write_trace,
 )
+from sixfiveohtwo.variants import (
+    MOS6510,
+    MOS7501,
+    MOS8501,
+    PortCPUState,
+    PortDebugSession,
+    PortStepRecord,
+)
 
 __all__ = [
     "FLAG_B",
@@ -58,6 +66,9 @@ __all__ = [
     "FLAG_V",
     "FLAG_Z",
     "MOS6502",
+    "MOS6510",
+    "MOS7501",
+    "MOS8501",
     "RP2A03",
     "TRACE_SCHEMA_VERSION",
     "Access",
@@ -71,6 +82,9 @@ __all__ = [
     "DebugSession",
     "DebugTarget",
     "Instruction",
+    "PortCPUState",
+    "PortDebugSession",
+    "PortStepRecord",
     "RunResult",
     "StepRecord",
     "StopReason",
