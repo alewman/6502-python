@@ -38,7 +38,7 @@ docs and `scripts/seeded_faults.py` commit (no source or test changed after
 | Slow corpus, PyPy 3.11 (full SingleStepTests both sets, Dormann, decimal) | `pytest -m slow` | 514 passed (4 min 4 s) | 514 passed (4 min 31 s) |
 | Seeded faults (port DDR mask, pin mask, reset; SO late-V x3; SYNC phase x2) | `python scripts/seeded_faults.py WORK_DIR` | | 8 of 8 caught |
 
-The 158 new quick tests: `tests/test_so_sync.py` (128, including the
+The 158 new quick tests: `tests/test_so_sync.py` (127, including the
 perfect6502 tables), `tests/test_variants.py` (25, including a 6510 run of
 a SingleStepTests sample), and six new public names in
 `tests/test_public_api.py`. The slow count is unchanged: no existing row's
