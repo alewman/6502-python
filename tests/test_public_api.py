@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """The package's public surface: ``__all__`` is exactly what it exports, and nothing private.
 
 Also the embedding contract a consumer meets first: the CPU takes two bus

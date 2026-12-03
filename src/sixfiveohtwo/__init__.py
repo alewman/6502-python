@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """A readable, pure-Python NMOS 6502 instruction core, correct to the bus cycle."""
 
 from sixfiveohtwo.console import CommandDebugger, CommandError, CommandResult

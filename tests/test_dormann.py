@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """Klaus Dormann's 6502 functional and decimal exercisers, run to their end traps.
 
 Both are programs a real NMOS 6502 passes: every outcome ends in a ``JMP *``

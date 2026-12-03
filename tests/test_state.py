@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """CPUState: capture and restore round-trip, and the value's own validation.
 
 A captured state is everything the CPU owns (registers, the interrupt and

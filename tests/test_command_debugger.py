@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """The command debugger: every command and alias, over a DebugSession on a Host.
 
 Commands return rendered lines; malformed ones raise CommandError. The 6502

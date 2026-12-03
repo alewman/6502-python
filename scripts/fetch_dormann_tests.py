@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """Fetch and, when possible, build the pinned Dormann 6502 exercisers."""
 
 from __future__ import annotations

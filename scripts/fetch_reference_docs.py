@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """Fetch the three documents every handler docstring cites, and check their pins.
 
     python scripts/fetch_reference_docs.py [--dest DIR] [--only PM|HM|NMS]

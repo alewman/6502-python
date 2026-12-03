@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """Compare the core's speed at two git revisions, in one interpreter.
 
     python benchmarks/compare_revisions.py OLD NEW [--rounds 30] [--instructions 50000]

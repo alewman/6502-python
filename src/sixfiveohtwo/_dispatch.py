@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """The opcode map: which handler, addressing mode and base cycle count each opcode has.
 
 ``OPCODES`` below is all 256 opcodes, one line each: handler, addressing mode,

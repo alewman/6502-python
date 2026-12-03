@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """Readability contract for the instruction core, enforced the way correctness is.
 
 Following z80-python's tests/test_readability.py: every opcode handler must be

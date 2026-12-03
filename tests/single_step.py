@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """Load and run the SingleStepTests 65x02 corpus: its "6502" NMOS set and its
 "nes6502" set, the same chip with decimal mode disconnected (RP2A03).
 

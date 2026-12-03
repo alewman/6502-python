@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """Instructions per second for four representative workloads.
 
     python benchmarks/core_benchmark.py [--instructions N] [--repeats R]

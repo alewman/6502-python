@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """Loads, stores, register transfers and register increments.
 
 A store writes the register to the effective address and reads nothing

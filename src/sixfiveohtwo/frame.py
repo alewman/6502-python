@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """The frame of a 65xx-family core: bus, interrupt requests, the poll and ``step()``.
 
 :class:`MOS6502` is this frame plus the NMOS instruction set. A core for

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """The one test host every test file shares.
 
 ``Host`` is a flat 64 KiB RAM behind the two bus callables, recording every

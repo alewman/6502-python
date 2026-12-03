@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """Deterministic boundary traces: write, read, and compare them incrementally.
 
 A trace is a JSON Lines file of :class:`~sixfiveohtwo.debug.StepRecord`

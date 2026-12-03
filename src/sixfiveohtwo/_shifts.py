@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """Shifts, rotates, and memory increment and decrement: the read-modify-writes.
 
 A read-modify-write reads its operand, writes it back unchanged while the ALU

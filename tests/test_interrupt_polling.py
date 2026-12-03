@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """When an interrupt raised from inside a bus callback is taken: the poll's timing.
 
 The chip polls its interrupt detectors in an instruction's last cycle, so the

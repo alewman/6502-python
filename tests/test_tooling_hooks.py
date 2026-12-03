@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """The tooling's subclassing surface (docs/api-stability.md), held by a toy CPU.
 
 ``65816-python`` reuses :class:`DebugSession`, the trace functions and

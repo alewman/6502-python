@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """Fetch the pinned SingleStepTests 65x02 vector corpus."""
 
 from __future__ import annotations

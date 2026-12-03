@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """Branches, jumps, subroutines, the stack, flag instructions, interrupts and reset.
 
 The vectors are PM's (section 9.0, p. 124): NMI at $FFFA, RESET at $FFFC,

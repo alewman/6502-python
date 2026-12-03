@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """Immutable values for capturing and restoring NMOS 6502 processor state."""
 
 from dataclasses import dataclass

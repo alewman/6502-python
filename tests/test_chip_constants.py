@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """ANE and LXA's magic constant is a setting of each CPU, $EE by default.
 
 The constant varies between chips (NMS pp. 60-64), so a host modelling a

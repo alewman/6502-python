@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """The disassembler: MOS syntax for every mode, NMS names, and lengths the core agrees with.
 
 The decode table is derived from the core's own opcode map, so what is worth

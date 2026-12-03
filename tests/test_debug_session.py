@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """DebugSession: breakpoints, bounded runs, history, access tracking and watchpoints.
 
 The session never changes what the core does; the one thing it predicts,

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """SHA, SHX, SHY and TAS after a DMA stretches the cycle before their write.
 
 NMS p. 48 (its table): with no DMA in cycle N, the value stored is ANDed with

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """The smallest complete host: 64 KiB of RAM and a three-instruction program."""
 
 from sixfiveohtwo import MOS6502

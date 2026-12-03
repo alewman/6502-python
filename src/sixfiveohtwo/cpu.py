@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """Public NMOS 6502 CPU class.
 
 The host owns memory and every device: it passes ``read_byte(address)`` and

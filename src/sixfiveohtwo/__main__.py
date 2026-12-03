@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """Load a program and step through it: ``python -m sixfiveohtwo``.
 
     python -m sixfiveohtwo --load program.bin@0x0400 --pc 0x0400

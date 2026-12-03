@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """CPU state, fetch, effective-address and stack helpers.
 
 Every cycle of an NMOS 6502 is one bus access, a read or a write, and this

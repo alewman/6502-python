@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """Every opcode against the SingleStepTests 65x02 corpus, every bus cycle included.
 
 Two sets: ``6502`` checks :class:`MOS6502` and ``nes6502`` checks

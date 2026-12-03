@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """``python -m sixfiveohtwo``: load images, pick a start, run -c commands, reject bad specs."""
 
 import io

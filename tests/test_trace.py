@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """Traces: JSON Lines round-trip, strict schema, and first-divergence diagnosis.
 
 A trace is what two cores compare, so the tests plant one difference and

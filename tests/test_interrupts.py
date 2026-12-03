@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """Reset, IRQ, NMI and JAM: the boundaries SingleStepTests does not cover.
 
 SingleStepTests runs one instruction from a register image, so the start
