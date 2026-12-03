@@ -14,7 +14,11 @@ attributes, and the same debugger, disassembler and trace format sit beside
 the core. It implements all 256 NMOS 6502 opcodes, the 151 MOS documented and
 the 105 it did not, and makes every bus access the chip makes, in the chip's
 order, dummy reads and read-modify-write dummy writes included. `RP2A03` is
-the NES and Famicom CPU: the same chip with its decimal mode disconnected.
+the NES and Famicom CPU: the same chip with its decimal mode disconnected;
+`MOS6510` (C64) and `MOS7501`/`MOS8501` (Plus/4, C16) add the on-chip I/O
+port at $0000/$0001 ([variants](docs/variants.md)). The NMOS rows have the
+SO input (`set_overflow()`) and expose SYNC (`sync`), cycle by cycle as the
+perfect6502 netlist simulation shows.
 
 The project is deliberately:
 
@@ -104,6 +108,8 @@ a `TypeError` naming the new form. See [CHANGELOG.md](CHANGELOG.md).
   `clear_maskable_interrupt()`, as a device holds the line until acknowledged.
 - `request_non_maskable_interrupt()` latches an NMI edge, taken at the next
   boundary whatever I says.
+- `set_overflow()` is a falling edge on SO: V is set (the 1541 drive's "byte
+  ready"). `sync` is True inside the opcode fetch's bus callback.
 
 The chip polls for interrupts at the end of an instruction's second-to-last
 cycle, and so does the core: a board that raises IRQ or NMI from inside its

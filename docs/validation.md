@@ -15,6 +15,8 @@ detects disagreements; the highest tier that speaks to a question decides it.
 | self-checking program | the decimal test (Bruce Clark's, in Dormann's suite; amb5l's ca65 port) | every ADC and SBC result and N V Z C in decimal mode, all 131,072 operand and carry combinations each, invalid BCD included, by NMOS rules | `tests/test_dormann.py` |
 | emulator-derived | SingleStepTests 65x02, "6502" set | `MOS6502`: 10,000 cases per opcode, all 256: registers, RAM, and every bus cycle's address, value and direction | `tests/test_single_step_tests.py` |
 | emulator-derived | SingleStepTests 65x02, "nes6502" set | `RP2A03`: the same, for the NES CPU, whose decimal mode is disconnected | `tests/test_single_step_tests.py` |
+| die-derived | perfect6502 (the visual6502 netlist, MIT, `09fc542`), run as a closed box by `scripts/perfect6502_so.c` and `scripts/perfect6502_sync.c` | the cycle an SO edge counts in against every V reader and writer; SYNC through reset, interrupt entry, BRK and JAM | `tests/test_so_sync.py` (its tables below) |
+| documentation | the 6510 data sheet (6510DS), the 7501 data sheet and TED System Hardware Manual (through plus4-python's reading), the VICE-testprogs `CPU/cpuport` readme | the I/O port of `MOS6510`, `MOS7501`, `MOS8501` | `tests/test_variants.py`, docs/variants.md |
 | die-derived | the Breaks wiki, `BreakingNESWiki_DeepL/APU/core.md` | that the RP2A03's 6502 differs from the NMOS part only in its cut decimal-adjust signals `/DAA` and `/DSA` | `RP2A03`'s docstring |
 | documentation | MOS programming manual (PM), hardware manual (HM), *No More Secrets* v0.99 (NMS), NESdev wiki | each handler's rule and each addressing mode's cycles; interrupt timing | `tests/test_readability.py`, `tests/test_interrupts.py` |
 
@@ -101,6 +103,68 @@ Page numbers are the documents' printed ones. The tables in
 instruction is on, which NMS page each undocumented one starts on -- were
 read from these files' text (`pdftotext -layout`) on 2026-09-21.
 
+## SO and SYNC against perfect6502
+
+perfect6502 (Michael Steil, Brian Silverman, Barry Silverman; MIT,
+`mist64/perfect6502` at `09fc542`) simulates the transistor netlist
+visual6502 traced from a die photograph. It was built and run as a closed
+box (2026-12-02) from famicom-python's pinned checkout with this repository's
+two harnesses; nothing of it is copied here. Build:
+`gcc -O2 -I$P -o p6502_so scripts/perfect6502_so.c $P/netlist_sim.c $P/perfect6502.c`
+with `P` a perfect6502 checkout (likewise `perfect6502_sync.c`).
+
+**SO.** SO is held high and pulled low at one half-cycle; cycle 0 is the
+opcode fetch of the instruction X under test (SYNC high), preceded by LDA #0,
+CLV and NOPs. Both half-cycles of a cycle gave the same result in every row,
+so the table is per cycle n: the V flag once X and the NOPs after it have
+run. In the core, "an edge in cycle n" is a `set_overflow()` call inside the
+bus callback of X's n-th access.
+
+| X | n = 0 | 1 | 2 | 3 | 4 | 5 | 6 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| NOP, INC zp | 1 | 1 | 1 | 1 | 1 | 1 | 1 |
+| CLV | 0 | 0 | **0** | 1 | 1 | 1 | 1 |
+| ADC #0, SBC #0, USBC #0, ARR #0 (binary and D set) | 0 | 0 | **0** | 1 | 1 | 1 | 1 |
+| BIT abs (operand bit 6 clear) | 0 | 0 | 0 | 0 | 1 | 1 | 1 |
+| PLP (pulls 0) | 0 | 0 | 0 | 0 | 1 | 1 | 1 |
+| RTI (pulls P = 0 in cycle 3) | 0 | 0 | 0 | 0 | 1 | 1 | 1 |
+| RRA zp, ISC zp | 0 | 0 | 0 | 0 | 0 | **0** | 1 |
+
+The bold cells are the cycle after X's last, the next opcode fetch: there
+CLV and the ADC family (which finish their flags in the next instruction's
+first cycle) still overwrite V, while BIT, PLP and RTI, which write V in their
+own last cycle or earlier, do not. Elsewhere the Python's order gives the
+same answers: an edge in a cycle before the handler writes V is overwritten,
+one after it stays. The core marks the late writers (`_v_late`), and an edge
+in the following fetch is dropped. Other readers:
+
+- BVS +$1E is taken for an edge in cycle 0 and not for one in cycle 1 or
+  later; BVC the reverse. The branch decides on V as its opcode fetch ends.
+- PHP pushes V for an edge in cycle 0 or 1, not 2 (the push itself); BRK for
+  an edge in cycles 0-3, not 4 (its P push); an IRQ entry for an edge in its
+  cycles 1-3, not 4 (its P push). The core took P for the push before the PC
+  pushes until this branch; it now takes it as the push starts.
+- An IRQ taken right after ADC #0: an edge in the entry's first cycle (SYNC
+  high) is lost, as in the fetch after ADC.
+
+**SYNC** (`perfect6502_sync.c`, one line per cycle). High in exactly the
+opcode-fetch cycle of every instruction; high in the first cycle of the NMI
+entry (the fetch whose opcode is dropped; the IR is forced to $00 in the next
+cycle) and low in the other six; high in the first of the reset sequence's
+seven cycles after perfect6502's power-on reset (the netlist shows one more
+cycle at the old PC before them, which the core does not model); low in every
+cycle after JAM's opcode fetch and operand read. A reset taken during
+execution was not simulated: SYNC in its first cycle is carried over from the
+power-on case (HYPOTHESIS).
+
+**Faults.** `scripts/seeded_faults.py` applies eight one-line faults to a
+copy of the tree, each run against `tests/test_so_sync.py` and
+`tests/test_variants.py`: the port's direction mask, its pin mask, its reset,
+the late-V check, ADC's late mark, the late flag cleared before the fetch,
+SYNC held through the instruction, SYNC on the interrupt entry's second read
+instead of its first. All eight are caught (2026-12-02, `5e403d7` plus this
+docs commit).
+
 ## Divergences
 
 Every place the sources disagree, and what the core does.
@@ -155,14 +219,21 @@ Every place the sources disagree, and what the core does.
   can see it, and its board-level judges are blargg's `cpu_interrupts_v2` and
   AccuracyCoin, run by famicom-python. Branches keep their own poll points
   (docs/start-here.md).
-- There is no RDY, SO or bus-halt input (a host stretches a read inside its
+- There is no RDY or bus-halt input (a host stretches a read inside its
   callback, and reports it through `dma_stalled` for the unstable stores and
   `note_stall()` for interrupt polling; perfect6502 is the judge of the
-  latter, run by famicom-python's `scripts/perfect6502_nmi_branch.c` family),
-  and
-  no 65C02, 65816 or 6510
-  variant. The RP2A03 is here only as its 6502 (`RP2A03`): its APU, DMA and
-  joypad ports are the host's.
+  latter, run by famicom-python's `scripts/perfect6502_nmi_branch.c` family).
+  SO (`set_overflow()`) and SYNC (`sync`) are below. The 65C02 and 65816 are
+  their own cores (w65c02-python, 65816-python); the 6510, 7501 and 8501 are
+  rows here (docs/variants.md). The RP2A03 is here only as its 6502
+  (`RP2A03`): its APU, DMA and joypad ports are the host's.
+- `CPUState` does not record whether the last instruction's late V write is
+  still to come (ADC, SBC, USBC, ARR, RRA, ISC, CLV): after a restore an SO
+  edge before the next fetch sets V even if one of those ran last. Adding a
+  field would change every row's trace format, so it is left as a limit.
+- The SO and SYNC rules were simulated on the NMOS 6502's netlist only. The
+  6510 and 7501 have neither pin; the 6502A and 6512A are assumed to be the
+  same die in this respect (HYPOTHESIS).
 - The per-cycle timing within an instruction is the order of bus accesses and
   their count; nothing is claimed about sub-cycle timing.
 
@@ -188,3 +259,11 @@ load per ADC, SBC, USBC, RRA, ISC and ARR. Against `25877b3` in one process
 workloads; on PyPy 3.11 the ratio moved between x0.87 and x1.14, including on
 workloads that never reach the changed code, which at load average ~50 is
 the noise floor, so no change is claimed there.
+
+SO and SYNC cost every instruction three attribute stores (SYNC up and down
+around the opcode fetch, and clearing the late-V mark) and the late writers
+one more. Against `cf77325` in one process (2026-12-02, best of 20, `taskset`
+to one core, load from other agents): CPython 3.14 x0.944 to x0.981 across
+the four workloads; PyPy 3.11 x0.884 to x1.020, inside the noise floor
+recorded above. The specification takes the cost; the Rust tiers carry their
+own.

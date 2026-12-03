@@ -2,7 +2,9 @@
 
 `6502-python` uses semantic versioning for the names exported from the package
 root and listed in each public module's `__all__`: `MOS6502` and its
-constructor `MOS6502(read_byte, write_byte)`, the flag constants, `CPUState`,
+constructor `MOS6502(read_byte, write_byte)`, the rows `RP2A03`, `MOS6510`,
+`MOS7501` and `MOS8501` (constructed the same way), `PortCPUState`,
+`PortDebugSession`, `PortStepRecord`, the flag constants, `CPUState`,
 `Instruction` and the disassembly functions, `DebugSession` and its values,
 `next_boundary`, `CommandDebugger`, the trace functions and values, and the
 `python -m sixfiveohtwo` command line. The package ships `py.typed`.
@@ -10,7 +12,11 @@ constructor `MOS6502(read_byte, write_byte)`, the flag constants, `CPUState`,
 Underscore-prefixed modules and names are implementation details. The CPU's
 register attributes (`a`, `x`, `y`, `s`, `pc`, `p`), bus attributes
 (`read_byte`, `write_byte`), chip settings (`ane_constant`, `lxa_constant`)
-and the host's DMA input (`dma_stalled`) are public and writable.
+and the host's DMA input (`dma_stalled`) are public and writable. `sync` is
+public and read-only by convention; `set_overflow()` is the SO input, and
+`has_so_pin` says whether a row has it. On the port rows, `port_input` and
+`port_fade_cycles` are writable, and `port_direction`, `port_output`,
+`port_value`, `port_pins` and `has_nmi_pin` are read-only.
 
 ## The frame: a subclassing surface
 

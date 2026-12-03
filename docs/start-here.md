@@ -57,7 +57,9 @@ the interrupt requests and the poll described under "Reset and interrupts",
 and `step()`'s skeleton) and the NMOS instruction set on top. A core for
 another member of the family subclasses `CPUFrame` directly and brings its own
 instructions, inheriting none of the NMOS ones; docs/api-stability.md lists
-what it may rely on.
+what it may rely on. A part that is the NMOS 6502 with extras subclasses
+`MOS6502` instead: `RP2A03` (decimal adjust cut) and the I/O-port rows
+`MOS6510`, `MOS7501` and `MOS8501` ([variants.md](variants.md)).
 
 ## Every cycle is a bus access
 
@@ -156,6 +158,26 @@ Four more timing rules come from the same poll:
   push) takes it over: the frame already pushed stays, the NMI vector is
   used. One later than that waits for the handler's first instruction.
 
+## SO and SYNC
+
+Two more pins of the 40-pin MCS6502 (HM sections 1.4.2.3 and 1.4.2.4):
+
+- `set_overflow()`: a falling edge on SO sets V. Call it inside the bus
+  callback of the cycle the edge falls in, or between steps for an edge
+  before the next opcode fetch is over. V is set at once, so the rest of the
+  instruction sees it, except that ADC, SBC, USBC, ARR, RRA, ISC and CLV
+  write V in the cycle after their last, where an edge is lost under their
+  result. A branch on V sees an edge that falls by the end of its opcode
+  fetch. The 1541 disk drive waits for "byte ready" this way with `BVC *`.
+- `sync`: True inside the callback of an opcode fetch, of the first read of
+  an IRQ or NMI entry (the fetch whose opcode is dropped) and of the first
+  read of reset; False in every other cycle and between steps. The BBC B+
+  switches its shadow RAM on the address of the current opcode fetch.
+
+Both are perfect6502's, cycle by cycle (docs/validation.md, "SO and SYNC
+against perfect6502"). The 6510 and 7501 rows have neither pin
+([variants.md](variants.md)).
+
 ## JAM
 
 Twelve undocumented opcodes stop the processor: it fetches, puts $FFFF on
@@ -185,6 +207,7 @@ def _op_adc(self, address: int) -> None:
 | HM | MOS MCS6500 Microcomputer Family Hardware Manual, 6500-10A, January 1976 |
 | NMS | groepaz, *No More Secrets: NMOS 6510 Unintended Opcodes*, v0.99, 2024 |
 | NESdev | the NESdev wiki, "CPU interrupts" (interrupt timing, from visual6502) |
+| perfect6502 | the visual6502 netlist simulation (MIT), run as a closed box by `scripts/perfect6502_*.c` |
 
 `python scripts/fetch_reference_docs.py` downloads the first three and
 checks their SHA-256 pins; page numbers are the printed ones.

@@ -64,6 +64,23 @@ family's reference core, and made correct to the bus cycle.
 
 ### Added
 
+- **SO and SYNC on the NMOS rows** (branch `cbm-variants`, for the 1541,
+  VIC-20 and BBC B+ boards). `set_overflow()` is a falling edge on SO: V is
+  set at once, except in the cycle after ADC, SBC, USBC, ARR, RRA, ISC and
+  CLV, whose own V write lands there. `sync` is True inside the opcode
+  fetch's callback and the first read of an interrupt entry or reset. Both
+  follow perfect6502's netlist, cycle by cycle (docs/validation.md, "SO and
+  SYNC against perfect6502"). BRK, IRQ and NMI now take P for their push as
+  the push starts, so an SO edge during the PC pushes is in the byte; no bus
+  cycle of any existing row changed (the full SingleStepTests corpus passes
+  as before).
+- **`MOS6510`, `MOS7501`, `MOS8501`**: the 6502 with the on-chip I/O port at
+  $0000/$0001, one implementation with a pin mask per row (P0-P5; P0-P4, P6,
+  P7), the unconnected bits' fading charge as a row setting (HYPOTHESIS), no
+  SO pin, and no NMI on the 7501/8501. `PortCPUState`, `PortDebugSession`
+  and `PortStepRecord` carry the port through state capture and traces.
+  docs/variants.md has the rows, their evidence, and the later requests
+  (`MOS6510T`, `MOS8502`, the 6504 package row, the 6509).
 - **`CPUFrame`, the frame other 65xx-family cores subclass.** The bus
   callables, the interrupt requests and their poll, `step()`'s skeleton and
   the state's poll fields and `note_stall()` move out of `MOS6502` into

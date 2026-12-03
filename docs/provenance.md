@@ -85,11 +85,30 @@ Checked when this file was carried onto `main`; not a new audit.
   is pinned by SHA-256 there). Left unchanged; for Aubrey to decide (fetch it
   himself, or find another host of the same file).
 
+## Branch `cbm-variants` (2026-12-02)
+
+Not a new audit: the sources of what the branch adds, checked against
+emulator-lineage's `docs/sources.md` the same day.
+
+| Part | Behaviour from | Source licence | Verdict |
+| --- | --- | --- | --- |
+| `set_overflow()`, `sync` (`cpu.py`, `_control.py`, `_core.py`, the late-V marks in `_alu.py`, `_undocumented.py`) | HM sections 1.4.2.3-1.4.2.4 (what the pins are); perfect6502 @ `09fc542` built and run as a closed box from famicom-python's pinned checkout by `scripts/perfect6502_so.c` and `perfect6502_sync.c` (every cycle rule) | manufacturer document; perfect6502 MIT (sources.md: "code OK (with notice)"); only its outputs used, nothing copied | clean |
+| `scripts/perfect6502_*.c` | own harnesses, written against perfect6502's public header (`perfect6502.h`, `netlist_sim.h`), its node numbers from `netlist_6502.h` (facts) and its clocking as `perfect6502.c` shows it (MIT, read, nothing copied); shaped like famicom-python's `scripts/perfect6502_nmi_branch.c` (same family, MIT) | MIT | clean |
+| `variants.py`: the port's addresses and pins | the 6510 data sheet (Commodore Semiconductor Group scans in c64-python's `reference/`, read 2026-12-02: pp. 1, 7, 10); the 7501 data sheet and TED System Hardware Manual as plus4-python's `docs/cpu-7501.md` reads them (not reopened here) | manufacturer documents; facts | clean |
+| `variants.py`: reset values, eight-bit registers, the unconnected bits' charge and fade | the readme of VICE-testprogs `CPU/cpuport` (prose, read 2026-12-02 in c64-python's reference copy; its `.s` sources were not opened); c64-python's and plus4-python's Phase 0 notes | sources.md's VICE-testprogs row: run as programs, per program licences; the readme read as documentation, facts only | clean (DOC/HYPOTHESIS as tagged) |
+| `scripts/seeded_faults.py`, `tests/test_so_sync.py`, `tests/test_variants.py`, `docs/variants.md` | own work | MIT | clean |
+
+No GPL or LGPL source was opened (VICE's emulator source was not; the
+cpuport test sources were not). No source here is marked "set aside" in
+sources.md. Two notes for sources.md's owner: the 6510 data-sheet scans and
+the VICE-testprogs readme already have rows (c64-python's); MOS's HM, cited
+here for the SO and SYNC pins, still has none.
+
 ## Owed (not provenance breaches)
 
-- SPDX headers: no source file carries `SPDX-License-Identifier: MIT` yet
-  (charter rule 2; the family pass is owed). Only this file and
-  `docs/status.md` carry it so far.
+- SPDX headers: the files that predate branch `cbm-variants` carry no
+  `SPDX-License-Identifier: MIT` yet (charter rule 2; the family pass is
+  owed). The branch's new files carry it.
 
 ## How this was checked
 

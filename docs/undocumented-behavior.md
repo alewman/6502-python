@@ -32,3 +32,15 @@ own decimal fix-up (NMS pp. 78-80).
 
 After JAM the CPU is stopped: each `step()` reads $FFFF and returns one cycle,
 and IRQ and NMI are ignored. `request_reset()` restarts it.
+
+## SO against the instructions that write V
+
+No MOS document says in which cycle an SO edge counts against an instruction
+that writes V itself. perfect6502 (the netlist, run as a closed box) says:
+an edge in any cycle up to the one in which the instruction writes V is
+overwritten, and ADC, SBC, USBC, ARR, RRA, ISC and CLV write V in the cycle
+after their last (the next opcode fetch), so an edge there is lost too; BIT,
+PLP and RTI write it in their own cycles. BVC and BVS decide on V as their
+opcode fetch ends; PHP, BRK and the interrupt entries take P as their P push
+starts. `set_overflow()` follows all of it (docs/validation.md, "SO and SYNC
+against perfect6502").

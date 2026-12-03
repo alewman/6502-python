@@ -24,9 +24,33 @@ were fetched with `scripts/fetch_test_vectors.py` and
 The suite ran on `828b619` with only `docs/` changed on top (this file and
 provenance.md), so the counts hold for the commit that adds them.
 
+### Branch `cbm-variants` (SO, SYNC, `MOS6510`, `MOS7501`, `MOS8501`)
+
+Measured 2026-12-02 in a worktree of `cbm-variants` at `5e403d7` plus the
+docs and `scripts/seeded_faults.py` commit (no source or test changed after
+`5e403d7`), corpora linked from the shared checkout's fetched copies, under
+`nice -n 10 taskset -c 24-31`, PyPy with `PYPY_GC_NURSERY=1M`.
+
+| Rung | Command | `cf77325` (main) | branch |
+| --- | --- | --- | --- |
+| Quick loop, CPython 3.14 | `pytest -m "not slow"` | 1450 passed, 514 deselected | 1608 passed, 514 deselected |
+| Quick loop, PyPy 3.11 | same | (not run) | 1608 passed, 514 deselected |
+| Slow corpus, PyPy 3.11 (full SingleStepTests both sets, Dormann, decimal) | `pytest -m slow` | 514 passed (4 min 4 s) | 514 passed (4 min 31 s) |
+| Seeded faults (port DDR mask, pin mask, reset; SO late-V x3; SYNC phase x2) | `python scripts/seeded_faults.py WORK_DIR` | | 8 of 8 caught |
+
+The 158 new quick tests: `tests/test_so_sync.py` (128, including the
+perfect6502 tables), `tests/test_variants.py` (25, including a 6510 run of
+a SingleStepTests sample), and six new public names in
+`tests/test_public_api.py`. The slow count is unchanged: no existing row's
+bus trace moved.
+
 ## Branches and worktrees
 
-- `main` is the line; it matched `origin/main` (`828b619`) on 2026-12-02.
+- `main` is the line; it matched `origin/main` (`828b619`) on 2026-12-02,
+  plus `cf77325` (docs) locally.
+- `cbm-variants` (from `cf77325`): SO, SYNC and the I/O-port rows for the
+  Commodore and Acorn boards (docs/variants.md). Local only, for Aubrey to
+  review, push and merge.
 - `dma-stall` (`81e0eb6`) is kept as history: its one change beyond main,
   `docs/provenance.md`, was carried onto main as a new commit. Retirable.
 - Worktrees `/data/emu/6502-python-frame` (`cpu-frame`) and
@@ -38,5 +62,7 @@ provenance.md), so the counts hold for the commit that adds them.
 ## Owed
 
 - SPDX headers on source files (provenance.md, "Owed").
+- Later variant requests, recorded not built: `MOS6510T`, `MOS8502`, the 6504
+  package row, the 6509 (docs/variants.md).
 - csdb.dk, set aside for the site's wishes, is still the NMS host in
   `scripts/fetch_reference_docs.py` (provenance.md, "Since wave 1").
