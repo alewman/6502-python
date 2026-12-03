@@ -1,5 +1,10 @@
 # 6502-python
 
+> **Lineage:** **6502-python** → 6502-rust → 6502-rust-fast · a2600-python, a5200-python,
+> a7800-python, famicom-python, huc6280-python, 65816-python, w65c02-python and pokey-python pin
+> it · fixes start in 6502-python and flow down by merges ·
+> [family charter](https://github.com/alewman/emulator-lineage/blob/main/docs/charter.md)
+
 [![CI](https://github.com/alewman/6502-python/actions/workflows/ci.yml/badge.svg)](https://github.com/alewman/6502-python/actions/workflows/ci.yml)
 [![Oracles](https://github.com/alewman/6502-python/actions/workflows/oracles.yml/badge.svg)](https://github.com/alewman/6502-python/actions/workflows/oracles.yml)
 
