@@ -91,6 +91,14 @@ Checked when this file was carried onto `main`; not a new audit.
   (charter rule 2; the family pass is owed). Only this file and
   `docs/status.md` carry it so far.
 
+## Re-hosted pin (2026-12-03)
+
+- NMS (*No More Secrets* v0.99) was pinned from csdb.dk, which sources.md set aside for the
+  site's wishes on 2026-11-26 (robots.txt blocks AI crawlers). `scripts/fetch_reference_docs.py`
+  now fetches the Wayback Machine's copy (archive.org, snapshot 2025-12-07); its SHA-256 equals
+  the 2026-09-21 pin (`d5f42bd5...`), checked by one fetch on 2026-12-03. Aubrey's ruling the
+  same day: copies of such documents on other hosts are fine for facts.
+
 ## How this was checked
 
 `provenance_check.py` was not run: no permissive emulator source informed

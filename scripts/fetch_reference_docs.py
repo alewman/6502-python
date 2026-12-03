@@ -37,7 +37,12 @@ DOCUMENTS = {
         "mcs6500-hardware-manual.pdf",
         "MOS MCS6500 Microcomputer Family Hardware Manual, 6500-10A",
     ),
+    # Original site csdb.dk (set aside for the site's wishes, 2026-11-26: robots.txt blocks
+    # AI crawlers), so it is fetched from the Wayback Machine's copy (archive.org, snapshot
+    # 2025-12-07), whose bytes match the 2026-09-21 pin (checked 2026-12-03; Aubrey's ruling
+    # that copies on other hosts are fine, emulator-lineage docs/sources.md).
     "NMS": (
+        "https://web.archive.org/web/20251207172954id_/"
         "https://csdb.dk/getinternalfile.php/264129/"
         "NoMoreSecrets-NMOS6510UnintendedOpcodes-20242412.pdf",
         "no-more-secrets-v0.99.pdf",
