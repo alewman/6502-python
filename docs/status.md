@@ -29,11 +29,13 @@ provenance.md), so the counts hold for the commit that adds them.
 - `main` is the line; it matched `origin/main` (`828b619`) on 2026-12-02.
 - `dma-stall` (`81e0eb6`) is kept as history: its one change beyond main,
   `docs/provenance.md`, was carried onto main as a new commit. Retirable.
-- Worktrees `/data/emu/6502-python-frame` (`cpu-frame`) and
-  `/data/emu/6502-python-tooling` (`tooling-hooks`): both branches are merged
-  in `origin/main` (PR #8, #9). Retirable with `git worktree remove`
-  (Aubrey's call; `6502-python-frame` holds two untracked test-vector
-  folders).
+- Worktrees `6502-python-frame` (`cpu-frame`) and `6502-python-tooling`
+  (`tooling-hooks`): both branches are merged in `origin/main` (PR #8, #9).
+  Retired 2026-12-04 by moving them aside (not removed) to
+  `/data/backup/worktrees-retired-2026-12-04/`, still registered
+  (`git worktree list`); the branches are kept. The two untracked
+  test-vector folders in `-frame` were symlinks to this checkout's own
+  git-ignored `tests/6502_test_vectors` and `tests/dormann`.
 
 ## Owed
 
