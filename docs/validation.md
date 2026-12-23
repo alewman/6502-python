@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: MIT -->
 # Validation
 
 What the core is checked against, how to rerun each check, what it proved on

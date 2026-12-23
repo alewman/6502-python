@@ -86,8 +86,9 @@ A test is only as good as the place its expected answers came from, so each is n
 
 Results: all cases of every row pass. The whole suite is 1,964 tests, 0 skipped, on PyPy 3.11
 and CPython 3.14 (commit `828b619`, 2026-12-02; later commits changed licence headers,
-documents and one fetch script). The first three were each broken on purpose once, to show
-they can fail. [docs/status.md](docs/status.md) has every command and count;
+documents and one fetch script). The two Dormann programs were each checked to fail on a
+deliberately broken core (CHANGELOG.md), to show they can fail; no such run is recorded for
+the other rows. [docs/status.md](docs/status.md) has every command and count;
 [docs/validation.md](docs/validation.md) has the detail, the seven places where the sources
 disagree and which one the core follows, and the limits.
 
