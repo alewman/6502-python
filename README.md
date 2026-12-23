@@ -23,18 +23,21 @@ debugger, or to build a machine in Python. For a Rust program, use
 
 ## What works, and what does not
 
-All 256 opcodes of the NMOS chip work: the 151 MOS documented and the 105 it did not,
+**Works.** All 256 opcodes of the NMOS chip: the 151 MOS documented and the 105 it did not,
 including decimal mode, reset, IRQ and NMI. So does `RP2A03`, the NES processor (the same
 chip with decimal mode cut). A program sees every bus cycle, the "dummy" reads and writes the
 chip makes when it has nothing useful to do included, which matters to a memory-mapped device.
-Around the core sit a debugger, a disassembler, state capture and a trace format. Not here:
-the CMOS 65C02 and the 65816 (they are other repositories), the 6510's I/O port, the RDY and
-SO pins (a host that stretches a read says so through two hooks), and anything finer than a
-whole cycle. What is not known: no check in this repository was captured from a real chip. The
-order of bus accesses rests on an emulator-generated corpus and the manuals agreeing; the
-exact cycle an interrupt is noticed rests on a written description and is judged on whole
-machines, not here; two undocumented opcodes (ANE, LXA) depend on a value that differs from
-chip to chip. It is version 0.2.0 in development, not on PyPI, and its API may still change.
+Around the core sit a debugger, a disassembler, state capture and a trace format.
+
+**Not here.** The CMOS 65C02 and the 65816 (they are other repositories), the 6510's I/O
+port, the RDY and SO pins (a host that stretches a read says so through two hooks), and
+anything finer than a whole cycle. It is version 0.2.0 in development, not on PyPI, and its
+API may still change.
+
+**Not known.** No check in this repository was captured from a real chip. The order of bus
+accesses rests on an emulator-generated corpus and the manuals agreeing. The exact cycle an
+interrupt is noticed rests on a written description and is judged on whole machines, not
+here. Two undocumented opcodes (ANE, LXA) depend on a value that differs from chip to chip.
 
 ## A short example
 
