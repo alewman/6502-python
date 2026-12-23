@@ -23,9 +23,9 @@ A change to `src/` must also pass the oracles, run once before review (PyPy
 is fastest):
 
 ```console
-python scripts/fetch_test_vectors.py           # SingleStepTests, ~420 MB, once
+python scripts/fetch_test_vectors.py           # SingleStepTests, two sets of ~420 MB, once
 python scripts/fetch_dormann_tests.py          # Dormann; the decimal test needs cc65's ca65
-.venv/bin/python -m pytest -m slow             # 2,560,000 SST cases, both exercisers
+.venv/bin/python -m pytest -m slow             # 2,560,000 SST cases a set, both exercisers
 ```
 
 A speed claim is measured with `benchmarks/compare_revisions.py OLD NEW`,

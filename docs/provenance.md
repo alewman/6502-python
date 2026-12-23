@@ -58,7 +58,9 @@ Counts: 15 clean, 0 cite, 0 rewrite, 0 unclear.
 | `tests/test_readability.py` page tables | read from PM and NMS text (`pdftotext`) | facts | clean |
 
 `scripts/fetch_reference_docs.py` fetches PM, HM (archive.org scans) and NMS
-(csdb.dk) into the gitignored `reference/`; none is committed.
+(csdb.dk when audited; the Wayback Machine's copy of the same file since
+2026-12-03, "Re-hosted pin" below) into the gitignored `reference/`; none is
+committed.
 
 ## History
 
@@ -81,22 +83,22 @@ Checked when this file was carried onto `main`; not a new audit.
   trace of each source's own sources.
 - **Site wishes.** sources.md marks csdb.dk "set aside (site's wishes)"
   (its robots.txt blocks AI crawlers; noted 2026-11-26).
-  `scripts/fetch_reference_docs.py` still fetches NMS from csdb.dk (the file
-  is pinned by SHA-256 there). Left unchanged; for Aubrey to decide (fetch it
-  himself, or find another host of the same file).
+  On 2026-12-02 `scripts/fetch_reference_docs.py` still fetched NMS from
+  csdb.dk (the file is pinned by SHA-256 there), and the question was left for
+  the author to decide. Settled the next day: "Re-hosted pin" below.
 
 ## Owed (not provenance breaches)
 
-- SPDX headers: no source file carries `SPDX-License-Identifier: MIT` yet
-  (charter rule 2; the family pass is owed). Only this file and
-  `docs/status.md` carry it so far.
+- Done. As audited, no source file carried `SPDX-License-Identifier: MIT`
+  (charter rule 2). Every code, test, script and CI file has carried it since
+  `6be8db2` (2026-12-02).
 
 ## Re-hosted pin (2026-12-03)
 
 - NMS (*No More Secrets* v0.99) was pinned from csdb.dk, which sources.md set aside for the
   site's wishes on 2026-11-26 (robots.txt blocks AI crawlers). `scripts/fetch_reference_docs.py`
   now fetches the Wayback Machine's copy (archive.org, snapshot 2025-12-07); its SHA-256 equals
-  the 2026-09-21 pin (`d5f42bd5...`), checked by one fetch on 2026-12-03. Aubrey's ruling the
+  the 2026-09-21 pin (`d5f42bd5...`), checked by one fetch on 2026-12-03. The author's ruling the
   same day: copies of such documents on other hosts are fine for facts.
 
 ## How this was checked

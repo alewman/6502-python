@@ -28,8 +28,9 @@ checked against SingleStepTests and read against HM Appendix A and NMS
 
 ## Results
 
-Recorded 2026-09-21 on this machine (shared; timings are indicative), at the
-commit that introduced them and rerun on every commit since:
+Recorded 2026-09-21 on a shared machine (timings are indicative), at the
+commit that introduced them. The latest full run, with its commit and date, is
+in [status.md](status.md):
 
 | Gate | Command | Result | Time |
 | --- | --- | --- | --- |
