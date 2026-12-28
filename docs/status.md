@@ -26,8 +26,8 @@ CPUs, under `nice`). SingleStepTests and Dormann's programs were fetched with
 | Quick loop, a fresh clone with nothing fetched, CPython 3.14.4 | `pytest -q -m "not slow"` | 938 passed, 512 skipped, 514 deselected (6 s) | `e434b65`, 2026-12-22 |
 | README example, `examples/minimal_host.py`, the README's debugger command | as written there, in a new virtual environment | run without error; `A=3A PC=8005 cycles=13` | `e434b65`, 2026-12-22 |
 
-With `halted_address` (`a55e10f`, 2026-12-28) the whole suite passes on PyPy, 2,208 tests (244
-new, `tests/test_halted_address.py`); on CPython only the new file was run.
+With `halted_address` (`a55e10f`, 2026-12-28) the whole suite passes on PyPy and
+CPython, 2,208 tests (244 new, `tests/test_halted_address.py`), 0 skipped.
 
 Before that the full suite was not rerun after `828b619`. The six commits from there to `e434b65`
 add licence header lines to code and tests, change documents, and change
