@@ -151,7 +151,8 @@ Four more timing rules come from the same poll:
   the stall's last halted cycle, not during it (perfect6502; AccuracyCoin
   "Interrupt flag latency" test A, a DMC IRQ raised by that DMA's last cycle).
   The core has no RDY; a host that stalls a read inside its callback calls
-  `note_stall()` as the stall begins and after each halted cycle.
+  `note_stall()` as the stall begins and after each halted cycle, and repeats
+  the read at `halted_address` where that is not None.
 - An NMI that arrives by the end of cycle 4 of BRK or an IRQ entry (the PCL
   push) takes it over: the frame already pushed stays, the NMI vector is
   used. One later than that waits for the handler's first instruction.

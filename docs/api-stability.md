@@ -10,7 +10,8 @@ constructor `MOS6502(read_byte, write_byte)`, the flag constants, `CPUState`,
 Underscore-prefixed modules and names are implementation details. The CPU's
 register attributes (`a`, `x`, `y`, `s`, `pc`, `p`), bus attributes
 (`read_byte`, `write_byte`), chip settings (`ane_constant`, `lxa_constant`)
-and the host's DMA input (`dma_stalled`) are public and writable.
+and the host's DMA input (`dma_stalled`) are public and writable; `halted_address`
+is public for a host to read during its callback.
 
 ## The frame: a subclassing surface
 

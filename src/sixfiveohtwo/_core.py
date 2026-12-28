@@ -119,7 +119,11 @@ class CoreMixin:
         # Writes and read-modify-writes always spend that cycle (HM pp. A-6, A-9).
         address = (base + index) & 0xFFFF
         if write or (address ^ base) & 0xFF00:
+            # The chip's address moves on even while RDY halts it on this read, so
+            # a host that repeats the read repeats it there (perfect6502).
+            self.halted_address = address
             self._read((base & 0xFF00) | (address & 0xFF))
+            self.halted_address = None
             if not write:
                 self._extra = 1
         return address

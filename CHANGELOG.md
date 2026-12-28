@@ -103,6 +103,10 @@ family's reference core, and made correct to the bus cycle.
   board running DMA inside its read callback sets it on that read and clears
   it on the next. famicom-python found the need: AccuracyCoin's unofficial
   opcode tests (error code 7) check it against hardware.
+- **`halted_address`, where a stretched read goes on.** The first read of an
+  indexed access that crosses a page is repeated at the corrected address
+  while RDY is low (perfect6502). A host that repeats reads looks at it from
+  inside its callback; nothing changes for one that does not.
 - **`note_stall()`: interrupts raised during a stalled read are polled.** A
   host whose read callback runs a DMA calls it as the stall begins and after
   each halted cycle: a request raised during the stall counts as raised before

@@ -87,6 +87,15 @@ class MOS6502(
     #: RDY input, so it never sets this itself (docs/undocumented-behavior.md).
     dma_stalled = False
 
+    #: For a host that stretches the current read with RDY low: the address the
+    #: chip shows from the second cycle of the stretch to the read's end, where
+    #: that is not the address the read began with; else None. Only the first read
+    #: of an indexed access has one (abs,X; abs,Y; (zp),Y): the corrected address,
+    #: which differs when a page was crossed. Set by the core during that read, for
+    #: the host to look at from inside its callback
+    #: (docs/undocumented-behavior.md).
+    halted_address: int | None = None
+
     def __init__(self, read_byte: ReadByte, write_byte: WriteByte) -> None:
         super().__init__(read_byte, write_byte)
         self._init_core()

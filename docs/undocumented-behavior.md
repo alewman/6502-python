@@ -26,6 +26,18 @@ from the stored value, not from a page-crossed address) follows
 `dma_stalled`, which a host with DMA sets on the stretched read; the core has
 no RDY input and never sets it.
 
+**A halted indexed read that crossed a page.** `LDA $02F5,X` with X = $20 reads
+$0215, then $0315. Halted by RDY on the first, the chip shows $0215 for one
+cycle and $0315 for all the others, the read's own last cycle included: the
+carry reaches the address register whether RDY is low or not. It is the only
+read, in any opcode, that does not repeat its own address (perfect6502, RDY low
+for 1 and 4 cycles on every read cycle of 244 opcodes; Visual 2A03 under a real
+DMC DMA; no console test known). The core cannot repeat a read itself, so it
+says the address in `halted_address` for the length of that read
+(`tests/test_halted_address.py`). One limit: on SHA, SHX, SHY and TAS across a
+page the chip repeats the corrupted address it will write to, high byte
+value AND (H + 1), where `halted_address` gives H + 1.
+
 Decimal mode applies to the undocumented arithmetic too: RRA adds and ISC
 subtracts with the same NMOS decimal rules as ADC and SBC, and ARR has its
 own decimal fix-up (NMS pp. 78-80).

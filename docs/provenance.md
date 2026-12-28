@@ -42,7 +42,7 @@ Counts: 15 clean, 0 cite, 0 rewrite, 0 unclear.
 | `_loads.py`, `_shifts.py` | PM Appendix B, HM Appendix A | manufacturer documents | clean |
 | `_control.py`: branches, stack, JSR/RTS/RTI, BRK, reset | PM, HM, NMS | as above | clean |
 | interrupt timing (`_control.py`, `frame.py`): poll at the end of the second-to-last cycle, CLI/SEI/PLP delay, NMI hijack | NESdev wiki "CPU interrupts" (prose; it cites the visual6502 transistor-level simulation) | wiki prose; facts | clean |
-| `note_stall` / RDY behaviour (`frame.py`) | perfect6502 (MIT) run as a closed box by famicom-python; AccuracyCoin results on a console | MIT; run only | clean |
+| `note_stall` / RDY behaviour (`frame.py`), `halted_address` (`_core.py`) | perfect6502 (MIT) run as a closed box by famicom-python; AccuracyCoin results on a console | MIT; run only | clean |
 | `_undocumented.py`: all 105 undocumented opcodes, JAM, SHx/TAS with `dma_stalled` | NMS; ANE/LXA constant `$EE` is SingleStepTests' value and NMS's list | NMS; SST MIT (data) | clean |
 | `_dispatch.py`: the 256-entry opcode, mode and cycle table | PM Appendix B/C (documented 151), NMS opcode matrix p. 1 (the other 105) | facts | clean |
 | `cpu.py` `RP2A03`: decimal adjust cut | Breaks wiki (`BreakingNESWiki_DeepL/APU/core.md`), traced from a die photograph | wiki prose; facts | clean |
