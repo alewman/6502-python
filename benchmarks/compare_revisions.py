@@ -42,20 +42,28 @@ def _load(tree: Path) -> ModuleType:
         del sys.path[:2]
 
 
+def _is_commit(revision: str) -> bool:
+    command = ["git", "-C", str(REPO), "rev-parse", "-q", "--verify", revision + "^{commit}"]
+    return subprocess.run(command, capture_output=True).returncode == 0
+
+
 def compare(old: str, new: str, *, rounds: int, instructions: int) -> None:
+    if old == new:
+        raise SystemExit(f"OLD and NEW are both {old!r}: give two different revisions")
+    for revision in (old, new):
+        if revision != "WORK" and not _is_commit(revision):
+            raise SystemExit(f"{revision!r} is not a commit in {REPO}; fetch it or check the name")
     with tempfile.TemporaryDirectory() as scratch:
-        trees = {}
-        for revision in (old, new):
-            if revision == "WORK":
-                trees[revision] = REPO
-                continue
-            tree = Path(scratch) / revision
-            subprocess.run(
-                ["git", "-C", str(REPO), "worktree", "add", "-q", "--detach", str(tree), revision],
-                check=True,
-            )
-            trees[revision] = tree
+        trees: dict[str, Path] = {}
         try:
+            for revision in (old, new):
+                if revision == "WORK":
+                    trees[revision] = REPO
+                    continue
+                tree = Path(scratch) / revision
+                command = ["git", "-C", str(REPO), "worktree", "add", "-q", "--detach"]
+                subprocess.run([*command, str(tree), revision], check=True)
+                trees[revision] = tree
             benches = {revision: _load(tree) for revision, tree in trees.items()}
             best: dict[str, dict[str, float]] = {old: {}, new: {}}
             for round_number in range(rounds):

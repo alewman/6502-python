@@ -77,14 +77,28 @@ def fetch(name: str, dest: Path) -> Path:
     if not target.exists():
         time.sleep(PAUSE_SECONDS)
         request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
-        with urllib.request.urlopen(request) as response, target.open("wb") as handle:
-            while chunk := response.read(1024 * 1024):
-                handle.write(chunk)
+        # Under another name until it is whole, so an interrupted download is not kept.
+        partial = target.with_name(target.name + ".part")
+        try:
+            with (
+                urllib.request.urlopen(request, timeout=60) as response,
+                partial.open("wb") as handle,
+            ):
+                while chunk := response.read(1024 * 1024):
+                    handle.write(chunk)
+        except OSError as error:
+            partial.unlink(missing_ok=True)
+            raise SystemExit(f"{name}: unable to download {url}: {error}") from error
+        partial.replace(target)
     digest = _sha256(target)
     status = "ok" if digest == PINNED_SHA256[name] else "MISMATCH"
     print(f"{name:<4} {target.stat().st_size:>10,} bytes  {digest}  {status}  {title}")
     if status == "MISMATCH":
-        raise SystemExit(f"{name}: expected SHA-256 {PINNED_SHA256[name]}")
+        raise SystemExit(
+            f"{name}: expected SHA-256 {PINNED_SHA256[name]}. If {target} is a damaged or "
+            "partial download, delete it and run this script again; if a fresh download "
+            "differs too, the publisher replaced the file (see this script's --help)"
+        )
     return target
 
 

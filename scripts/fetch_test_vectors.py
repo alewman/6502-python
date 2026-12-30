@@ -105,7 +105,10 @@ def _install_atomically(staged: Path, destination: Path, source_directory: str) 
     target = destination / source_directory
     backup = destination / f".{source_directory}.old"
     if backup.exists() or backup.is_symlink():
-        raise RuntimeError(f"temporary backup path already exists: {backup}")
+        raise RuntimeError(
+            f"an interrupted run left the previous corpus at {backup}; "
+            f"move it back to {target} or delete it, then run this script again"
+        )
 
     target.parent.mkdir(parents=True, exist_ok=True)
     had_existing = target.exists() or target.is_symlink()

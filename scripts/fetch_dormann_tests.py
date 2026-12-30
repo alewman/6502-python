@@ -110,7 +110,10 @@ def _install(staged: Path, target: Path) -> None:
     temporary = target.with_name(f".{target.name}.new")
     backup = target.with_name(f".{target.name}.old")
     if temporary.exists() or backup.exists():
-        raise RuntimeError(f"temporary install path already exists beside {target}")
+        raise RuntimeError(
+            f"an interrupted run left {temporary.name} or {backup.name} beside {target}; "
+            "delete them and run this script again"
+        )
     try:
         os.replace(staged, temporary)
         if target.exists() or target.is_symlink():
@@ -215,6 +218,9 @@ def main() -> int:
         functional, decimal_ready = fetch_tests()
     except OSError as error:
         print(f"failed to fetch Dormann tests: {error}", file=sys.stderr)
+        return 1
+    except subprocess.CalledProcessError as error:
+        print(f"cc65 could not build the decimal test: {error}", file=sys.stderr)
         return 1
     except RuntimeError as error:
         print(f"invalid Dormann tests: {error}", file=sys.stderr)
