@@ -33,14 +33,17 @@ def _image(spec: str, *, zipped: bool) -> tuple[bytes, int]:
         address = parse_number(where, "load address", maximum=0xFFFF)
     except CommandError as exc:
         raise SystemExit(f"{spec!r}: {exc}") from exc
-    if zipped:
-        archive, _, member = source.rpartition(":")
-        if not archive:
-            raise SystemExit(f"{spec!r}: give --zip as ZIPFILE:MEMBER@ADDRESS")
-        with zipfile.ZipFile(archive) as bundle:
-            data = bundle.read(member)
-    else:
-        data = Path(source).read_bytes()
+    try:
+        if zipped:
+            archive, _, member = source.rpartition(":")
+            if not archive:
+                raise SystemExit(f"{spec!r}: give --zip as ZIPFILE:MEMBER@ADDRESS")
+            with zipfile.ZipFile(archive) as bundle:
+                data = bundle.read(member)
+        else:
+            data = Path(source).read_bytes()
+    except (OSError, KeyError, zipfile.BadZipFile) as exc:
+        raise SystemExit(f"{spec!r}: unable to read it: {exc}") from exc
     if address + len(data) > 0x10000:
         raise SystemExit(f"{spec!r}: {len(data)} bytes do not fit at 0x{address:04X}")
     return data, address
