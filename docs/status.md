@@ -43,8 +43,8 @@ loop above collects the same 1,964 tests (1450 + 514).
 
 ## Downstream
 
-6502-rust transcribes `828b619`. Nothing in `src/` has changed behaviour since, so nothing
-is waiting to be carried down.
+6502-rust transcribes `828b619`. One change in `src/` since then is waiting to be carried
+down: `halted_address` (`a55e10f`), which changes nothing for a host that does not read it.
 
 ## Branches
 

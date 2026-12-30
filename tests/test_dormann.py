@@ -2,8 +2,8 @@
 """Klaus Dormann's 6502 functional and decimal exercisers, run to their end traps.
 
 Both are programs a real NMOS 6502 passes: every outcome ends in a ``JMP *``
-self-loop, and the loop's address says which. They are gated as slow (about
-27 million instructions for the functional test). Fetch both with
+self-loop, and the loop's address says which. They are gated as slow (30.6
+million instructions for the functional test). Fetch both with
 ``scripts/fetch_dormann_tests.py``; the decimal test is assembled there with
 cc65's ca65 and is skipped without it.
 """

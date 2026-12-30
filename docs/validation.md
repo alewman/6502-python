@@ -56,7 +56,8 @@ of ARR's and thousands of each other affected opcode's; cutting it on
 `SingleStepTests/65x02 @ 2f6980a2d95757486c7bee24355c360e40e2a224`, MIT
 licensed, fetched with `python scripts/fetch_test_vectors.py` into
 `tests/6502_test_vectors/6502/` and `tests/6502_test_vectors/nes6502/`
-(gitignored; ~420 MB each). `nes6502` runs on `RP2A03`, `6502` on `MOS6502`. The generated GitHub
+(gitignored; about 1 GB of files each, and 2.8 GB free needed during the fetch).
+`nes6502` runs on `RP2A03`, `6502` on `MOS6502`. The generated GitHub
 archive has no published SHA-256, so none is claimed; the immutable commit
 URL is the provenance.
 

@@ -46,6 +46,7 @@ Python 3.11 or newer (CPython or PyPy), no dependencies.
 ```console
 git clone https://github.com/alewman/6502-python
 cd 6502-python
+python3 -m venv .venv && . .venv/bin/activate   # Windows: .venv\Scripts\activate
 python -m pip install -e '.[dev]'
 ```
 
@@ -84,20 +85,22 @@ A test is only as good as the place its expected answers came from, so each is n
 | This repository's interrupt and stall tests | the NESdev wiki's description, written out cycle by cycle | the code does what the description says | that the description is the chip; machines built on this core test that with hardware test programs |
 | `tests/test_readability.py` | the manuals' own page layout | every handler cites the page its rule is on | that the rule was read correctly |
 
-Results: all cases of every row pass. The whole suite is 1,964 tests, 0 skipped, on PyPy 3.11
-and CPython 3.14 (commit `828b619`, 2026-12-02; later commits changed licence headers,
-documents and one fetch script). The two Dormann programs were each checked to fail on a
-deliberately broken core (CHANGELOG.md), to show they can fail; no such run is recorded for
-the other rows. [docs/status.md](docs/status.md) has every command and count;
+Results: all cases of every row pass. The whole suite is 2,208 tests, 0 skipped, on PyPy 3.11
+and CPython 3.14 (commit `a55e10f`, 2026-12-28). The two Dormann programs and SingleStepTests
+were each checked to fail on a deliberately broken core (docs/validation.md, "Results"), to
+show they can fail; no such run is recorded for the other rows.
+[docs/status.md](docs/status.md) has every command and count;
 [docs/validation.md](docs/validation.md) has the detail, the seven places where the sources
 disagree and which one the core follows, and the limits.
 
 ```console
 python -m pytest -m "not slow"         # the quick loop, about 15 s; 6 s before the fetches
-python scripts/fetch_test_vectors.py   # SingleStepTests, about 830 MB on disk
+python scripts/fetch_test_vectors.py   # SingleStepTests: 2.1 GB; needs 2.8 GB free
 python scripts/fetch_dormann_tests.py  # Dormann and Clark; the decimal test needs cc65
 python -m pytest -m slow               # every case: minutes; PyPy is fastest
 ```
+
+On Debian or Ubuntu, `apt install cc65` provides cc65.
 
 Continuous integration runs the quick loop on CPython 3.12, 3.13, 3.14 and PyPy 3.11 and both
 Dormann programs on every push, and the full corpus weekly.
