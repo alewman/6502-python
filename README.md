@@ -5,7 +5,7 @@
 > machines and cores (a2600-python, a5200-python, a7800-python, famicom-python,
 > huc6280-python, 65816-python, w65c02-python, pokey-python and others) · fixes start in
 > 6502-python and flow down by merges ·
-> [family charter](https://github.com/alewman/emulator-lineage/blob/main/docs/charter.md)
+> family charter
 
 [![CI](https://github.com/alewman/6502-python/actions/workflows/ci.yml/badge.svg)](https://github.com/alewman/6502-python/actions/workflows/ci.yml)
 [![Oracles](https://github.com/alewman/6502-python/actions/workflows/oracles.yml/badge.svg)](https://github.com/alewman/6502-python/actions/workflows/oracles.yml)
