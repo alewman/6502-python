@@ -26,11 +26,12 @@ No GPL or LGPL code, and no emulator source of any licence, informed the
 core. Its behaviour comes from MOS's manuals, groepaz's *No More Secrets*,
 the NESdev wiki and the Breaks wiki (facts, all cited in the code), checked
 against SingleStepTests (MIT, fetched) and Klaus Dormann's programs (GPL-3.0,
-fetched and run, never committed). Nothing third-party is or ever was
-committed (all history checked: no binary, fixture or corpus file was ever
-added).
+fetched and run, never committed). Nothing third-party was committed when
+the audit read it (all history checked: no binary, fixture or corpus file had
+ever been added). Since 2026-12-30 one thing is: `tests/sst_extract.txt`, a
+part of SingleStepTests, with its notice in [NOTICE.md](../NOTICE.md).
 
-Counts: 15 clean, 0 cite, 0 rewrite, 0 unclear.
+Counts: 15 clean, 1 cite, 0 rewrite, 0 unclear.
 
 ## The core
 
@@ -54,6 +55,7 @@ Counts: 15 clean, 0 cite, 0 rewrite, 0 unclear.
 | Part | Source | Licence / terms | Verdict |
 | --- | --- | --- | --- |
 | SingleStepTests 65x02 `6502` and `nes6502` sets @ `2f6980a2`, fetched by `scripts/fetch_test_vectors.py`, gitignored | Thomas Harte's generated corpus | MIT (GitHub licence field and repository) | clean (detector; data, never committed) |
+| `tests/sst_extract.txt`: 1,955 of those cases, one a line, written by `scripts/derive_vector_extract.py`; which cases never depends on this core | the same corpus | MIT | **cite**: notice kept in [NOTICE.md](../NOTICE.md) |
 | Klaus Dormann's 6502 functional test (Klaus2m5 @ `7954e2db`, prebuilt `.bin`) and Bruce Clark's decimal test (amb5l's ca65 port @ `966b1a35`), fetched and assembled by `scripts/fetch_dormann_tests.py`, gitignored; run in CI | Klaus Dormann; Bruce Clark | GPL-3.0 (both repositories' licence field) | clean: run as programs, never committed or redistributed (charter rule 6) |
 | `tests/test_readability.py` page tables | read from PM and NMS text (`pdftotext`) | facts | clean |
 

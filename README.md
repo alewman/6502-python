@@ -82,6 +82,8 @@ A test is only as good as the place its expected answers came from, so each is n
 | Klaus Dormann's functional test: a 6502 program that checks itself, 30,646,177 instructions | its author, from the documented behaviour | every documented instruction, addressing mode and flag gives the documented result | cycle counts, bus order, undocumented opcodes, interrupts |
 | Bruce Clark's decimal test (in Dormann's suite) | its author, by the NMOS rules | every decimal-mode ADC and SBC result and flag, all 131,072 inputs each | the same |
 | SingleStepTests 65x02, sets "6502" and "nes6502": 10,000 cases for each of 256 opcodes, 2,560,000 a set | another emulator, which generated them | this core and that emulator agree on registers, memory, cycle count and the address, value and direction of every bus cycle | that either matches the chip; interrupts (each case is one instruction) |
+| `tests/test_sst_extract.py`: 1,955 of those cases, committed, for the quick loop | the same | the same, for a few cases of each opcode | the same, and what the other cases hold |
+| `tests/test_bus_cycles.py`, `test_arithmetic.py` | docs/start-here.md's table of cycles; the definitions of the flags, over every operand | the code does what the page says | that the page is the chip |
 | This repository's interrupt and stall tests | the NESdev wiki's description, written out cycle by cycle | the code does what the description says | that the description is the chip; machines built on this core test that with hardware test programs |
 | `tests/test_readability.py` | the manuals' own page layout | every handler cites the page its rule is on | that the rule was read correctly |
 
@@ -122,9 +124,9 @@ returns cycles, the same debugger and trace format), first set by
 
 - [Start here](docs/start-here.md): registers, the bus cycles of every addressing mode,
   reset and interrupt timing, how to read a handler.
-- [Validation](docs/validation.md), [status](docs/status.md) and
-  [provenance](docs/provenance.md): what is checked, the current counts, where each
-  behaviour came from.
+- [Validation](docs/validation.md), [status](docs/status.md),
+  [provenance](docs/provenance.md) and [random faults](docs/random-faults.md): what is
+  checked, the current counts, where each behaviour came from, what the tests miss.
 - [Undocumented behaviour](docs/undocumented-behavior.md), [CPU state](docs/cpu-state.md),
   [disassembly](docs/disassembly.md), [debug sessions](docs/debug-session.md),
   [trace schema](docs/trace-schema.md), [API stability](docs/api-stability.md).
@@ -133,8 +135,9 @@ returns cycles, the same debugger and trace format), first set by
 
 ## Licence and credits
 
-MIT; see [LICENSE](LICENSE). Nothing from outside is committed here: the test programs, the
-corpus and the documents are fetched by script.
+MIT; see [LICENSE](LICENSE). One thing from outside is committed: 1,955 cases of the
+SingleStepTests corpus ([NOTICE.md](NOTICE.md)). The rest of it, the test programs and the
+documents are fetched by script.
 
 The behaviour comes from MOS's MCS6500 programming and hardware manuals, groepaz's *No More
 Secrets* (the undocumented opcodes and decimal mode), the NESdev wiki (interrupt timing) and

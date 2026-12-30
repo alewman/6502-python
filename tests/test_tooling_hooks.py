@@ -9,7 +9,7 @@ this repository first.
 """
 
 import io
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from enum import Enum
 from typing import ClassVar
 
@@ -17,7 +17,14 @@ import pytest
 
 from sixfiveohtwo.console import CommandDebugger
 from sixfiveohtwo.debug import DebugSession, StepRecord, StopReason
-from sixfiveohtwo.trace import first_trace_divergence, read_trace, write_trace
+from sixfiveohtwo.trace import (
+    compare_step_records,
+    first_trace_divergence,
+    read_trace,
+    step_record_from_dict,
+    step_record_to_dict,
+    write_trace,
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -221,3 +228,21 @@ def test_the_command_debugger_speaks_the_subclass() -> None:
     out = io.StringIO()
     debugger.interact(io.StringIO("q\n"), out)
     assert out.getvalue() == "toy> "
+
+
+def test_addresses_are_written_in_the_width_of_the_part() -> None:
+    debug = session()
+    record = debug.step()
+    left = replace(record, accesses=(("r", 0x018000, 0x02),))
+    right = replace(record, accesses=(("r", 0x000012, 0x02),))
+    (difference,) = compare_step_records(left, right)
+    assert (difference.left, difference.right) == (("r 018000=02",), ("r 000012=02",))
+
+    for address in (0, 0xFFFFFF):
+        debug.add_breakpoint(address)
+    with pytest.raises(ValueError, match=r"range 0x000000\.\.0xFFFFFF"):
+        debug.add_breakpoint(0x1000000)
+    encoded = step_record_to_dict(record)
+    encoded["instruction"]["address"] = 0x1000000  # type: ignore[index]
+    with pytest.raises(ValueError, match=r"range 0x000000\.\.0xFFFFFF"):
+        step_record_from_dict(encoded, record_type=ToyRecord)
