@@ -1,9 +1,21 @@
 # SPDX-License-Identifier: MIT
 """The disassembler's text for every opcode, against a listing written out here.
 
-The listing was typed from the published instruction set, not printed by the disassembler: MOS's
-mnemonics and syntax, and the names docs/disassembly.md gives the undocumented opcodes. One row
-is sixteen opcodes. In it ``n`` is one byte, ``nn`` a word and ``e`` a branch.
+The listing was typed out, not printed by the disassembler. On 2026-12-30 all 256 cells were
+compared with the documents (docs/validation.md, "Reference documents"; printed page numbers):
+
+- the 151 documented ones with PM Appendix D, "Operation code instruction listing", pp. D-2 to
+  D-5, which also marks the other 105 "Future Expansion";
+- all 256 with NMS's opcode matrix, p. 1;
+- the 105 starred ones with the opcode's own NMS table: SLO p. 7, RLA p. 9, SRE p. 11, RRA p. 14,
+  SAX p. 16, LAX p. 19, DCP p. 22, ISC p. 26, ANC p. 28, ALR p. 30, ARR p. 32, SBX p. 35,
+  USBC p. 40, LAS p. 41, NOP pp. 43-44, JAM p. 47, SHA p. 50, SHX p. 52, SHY p. 55, TAS p. 58,
+  ANE p. 61, LXA p. 64.
+
+No cell differed but in two names: NMS heads $AB "LAX #imm" and $EB "SBC", and gives LXA (p. 64)
+and USBC (p. 40) as other names for them. Those are used here, as in docs/disassembly.md.
+
+Two lines are sixteen opcodes. In them ``n`` is one byte, ``nn`` a word and ``e`` a branch.
 """
 
 import re

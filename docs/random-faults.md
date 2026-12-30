@@ -39,7 +39,7 @@ All 9 misses of the closing list change nothing that can be observed:
 | `test_bus_cycles.py` | the table of cycles in start-here.md, with numbers put in, across a page and round the ends of page zero and of memory |
 | `test_requests_between_steps.py` | [cpu-state.md](cpu-state.md) and start-here.md, "Reset and interrupts": the four request methods from every state the poll can leave |
 | `test_undocumented.py` | [undocumented-behavior.md](undocumented-behavior.md): SLO, RLA, SRE, RRA, DCP and ISC beside the two documented instructions each stands for, the others from their description |
-| `test_disasm_listing.py` | a listing of the 256 opcodes typed from the published instruction set. The manuals could not be fetched where it was written; nobody has compared it with them page by page |
+| `test_disasm_listing.py` | a listing of the 256 opcodes, typed out and then compared cell by cell with PM Appendix D (pp. D-2 to D-5) and NMS (p. 1 and each opcode's own table) on 2026-12-30: no cell was wrong |
 | `test_tool_limits.py` | the limits that the messages, the help and docs/ state. The console's exact lines have no source but the console, and are marked "as printed" |
 
 ## What this does not measure

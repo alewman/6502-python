@@ -27,5 +27,6 @@ disassembler cannot disagree with the core about length or addressing mode.
 indexing) and `documented`. The 105 undocumented opcodes use NMS's names:
 SLO RLA SRE RRA SAX LAX DCP ISC ANC ALR ARR SBX LAS SHA SHX SHY TAS ANE LXA
 JAM, NOP with the operand the chip fetches, and `USBC` for $EB, the duplicate
-of `SBC #imm`. BRK and JAM decode as one byte; BRK's return address skips the
+of `SBC #imm`. For two of them that is NMS's second name: it heads $AB `LAX #imm`
+(p. 64) and $EB `SBC` (p. 40). BRK and JAM decode as one byte; BRK's return address skips the
 byte after it, which assemblers write as data.
