@@ -27,7 +27,7 @@ jobs:
   # Klaus Dormann's two exercisers are small enough to run on every push: a
   # 64 KiB binary each, about 30 million instructions for the functional test.
   # The decimal test is assembled from source with cc65's ca65. The
-  # SingleStepTests corpus (~420 MB) runs in oracles.yml.
+  # SingleStepTests corpus (a ~920 MB download) runs in oracles.yml.
   dormann:
     runs-on: ubuntu-latest
     steps:

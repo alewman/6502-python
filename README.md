@@ -95,7 +95,7 @@ disagree and which one the core follows, and the limits.
 
 ```console
 python -m pytest -m "not slow"         # the quick loop, about 15 s; 6 s before the fetches
-python scripts/fetch_test_vectors.py   # SingleStepTests: 2.1 GB; needs 2.8 GB free
+python scripts/fetch_test_vectors.py   # SingleStepTests: 2.2 GB; needs 3.1 GB free
 python scripts/fetch_dormann_tests.py  # Dormann and Clark; the decimal test needs cc65
 python -m pytest -m slow               # every case: minutes; PyPy is fastest
 ```

@@ -1,8 +1,7 @@
 # SPDX-License-Identifier: MIT
 # The SingleStepTests gate, which CI cannot run on every push: the pinned
-# corpus is a ~420 MB download. Scheduled weekly, and runnable on demand.
-# Under PyPy the whole corpus -- 2,560,000 cases, every bus cycle compared --
-# takes under a minute.
+# corpus is a ~920 MB download, 2.2 GB unpacked. Scheduled weekly, and runnable
+# on demand. It is two sets of 2,560,000 cases, every bus cycle compared.
 name: Oracles
 
 on:

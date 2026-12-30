@@ -42,8 +42,9 @@ in [status.md](status.md):
 | Dormann decimal | same | `ERROR` = 0 at the `$044B` trap | (above) |
 | Readability | `pytest tests/test_readability.py` | every handler cites its own PM Appendix B page or NMS section | < 1 s |
 
-Each oracle was also checked to fail: breaking the carry of one CMP case
-traps the functional test at `$1CDB`; one wrong BCD sum leaves the decimal
+Each oracle was also checked to fail: breaking the carry of zero-page `CPX`
+when the two operands are equal traps the functional test at `$1CDB` (tried
+again 2026-12-30); one wrong BCD sum leaves the decimal
 test's `ERROR` at 1; dropping the dummy read of zero page,X fails
 SingleStepTests on the bus comparison alone (the cycle count still matched,
 which is why the bus is compared). For `RP2A03` (2026-10-10), wiring its
@@ -56,7 +57,8 @@ of ARR's and thousands of each other affected opcode's; cutting it on
 `SingleStepTests/65x02 @ 2f6980a2d95757486c7bee24355c360e40e2a224`, MIT
 licensed, fetched with `python scripts/fetch_test_vectors.py` into
 `tests/6502_test_vectors/6502/` and `tests/6502_test_vectors/nes6502/`
-(gitignored; about 1 GB of files each, and 2.8 GB free needed during the fetch).
+(gitignored; about 1.1 GB of files each; the archive is a 0.9 GB download, so the
+fetch needs 3.1 GB free).
 `nes6502` runs on `RP2A03`, `6502` on `MOS6502`. The generated GitHub
 archive has no published SHA-256, so none is claimed; the immutable commit
 URL is the provenance.
