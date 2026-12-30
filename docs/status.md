@@ -28,6 +28,8 @@ CPUs, under `nice`). SingleStepTests and Dormann's programs were fetched with
 
 With `halted_address` (`a55e10f`, 2026-12-28) the whole suite passes on PyPy and
 CPython, 2,208 tests (244 new, `tests/test_halted_address.py`), 0 skipped.
+On 2026-12-30, with four tests of the scripts added that day, it passes on both again: 2,212
+tests, 1,698 in the quick loop and 514 slow, 0 skipped.
 
 Before that the full suite was not rerun after `828b619`. The six commits from there to `e434b65`
 add licence header lines to code and tests, change documents, and change
