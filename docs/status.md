@@ -31,7 +31,27 @@ CPython, 2,208 tests (244 new, `tests/test_halted_address.py`), 0 skipped.
 On 2026-12-30, with four tests of the scripts added that day, it passes on both again: 2,212
 tests, 1,698 in the quick loop and 514 slow, 0 skipped.
 
-Before that the full suite was not rerun after `828b619`. The six commits from there to `e434b65`
+Later the same day a set of tests for the quick loop was added, with 1,955 cases of
+SingleStepTests in the repository, and two mends of `frame.py` (CHANGELOG.md: a restored
+`skipped_poll`; a docstring). At `6e038b2`:
+
+| Check | Interpreter | Count |
+| --- | --- | --- |
+| Quick loop, nothing fetched | CPython 3.14.4 and PyPy 3.11 | 3,705 passed, 512 skipped, 515 deselected, on each |
+| Quick loop, fixtures fetched | CPython 3.14.4 and PyPy 3.11 | 4,217 passed, 515 deselected, on each |
+| `pytest -m slow` | PyPy 3.11 | 515 passed, 0 skipped (6 min 19 s): the full corpus, both Dormann programs, and the committed cases equal to a fresh derivation |
+
+Random faults ([random-faults.md](random-faults.md)), measured by the tests' author on the source
+of `e309030` with nothing fetched: of a closing list of 200 one-token changes (seed 31122026)
+36 do not import; the quick loop catches 155 of the 164 that do, and the other 9 are equivalent.
+It caught 101 before the new tests. The list is not independent: the tests were written after an
+exhaustive reading of the misses in the same source.
+
+Not run: the slow tests on CPython since the mends; the random faults again on this source, where
+the same seed draws another list, because `console.py` and `frame.py` have changed; Dormann's and
+Clark's programs and the full corpus against the random faults.
+
+Before 2026-12-28 the full suite was not rerun after `828b619`. The six commits from there to `e434b65`
 add licence header lines to code and tests, change documents, and change
 `scripts/fetch_reference_docs.py` (a new host for one document and a pause between
 requests); `git diff 828b619 e434b65 -- src tests` shows only the header lines. The quick
@@ -45,8 +65,11 @@ loop above collects the same 1,964 tests (1450 + 514).
 
 ## Downstream
 
-6502-rust transcribes `e309030`. The one change in `src/` since `828b619`, `halted_address`
-(`a55e10f`), is there since its commit `12f1bee`; nothing is waiting to be carried down.
+6502-rust transcribes `e309030`; `halted_address` (`a55e10f`) is there since its commit
+`12f1bee`. Waiting to be carried down to 6502-rust and 6502-rust-fast, both in `frame.rs`:
+`boundary_interrupt` returns 0 when the poll was skipped, whatever is requested, and the
+comment on `clear_non_maskable_interrupt`. The console's mends (`bf7e828`) have no
+counterpart there.
 
 ## Branches
 

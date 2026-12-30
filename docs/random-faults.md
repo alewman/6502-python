@@ -13,10 +13,12 @@ the core: a missed change is either one that nothing can see or a gap in the tes
 | **seed 31122026, 200 changes, drawn once after the new tests were written** | with the new tests | **155** | **9** | 36 |
 | the same 200 | as at `e309030` | 101 | 63 | 36 |
 
-CPython 3.13 on Linux, 2026-12-30; the control passed before and after each list. The second line
-is the one to quote: 155 of the 164 that import. The changes that do not import are nearly all
-in the opcode table, whose other tables are built from it at import. The old tests' figures are
-theirs with nothing fetched: 100 cases an opcode of SingleStepTests join the quick loop once that is.
+CPython 3.13 on Linux, 2026-12-30, on the source of `e309030`; the control passed before and after
+each list. The same seed draws another list once a file of the package changes, as `console.py`
+and `frame.py` since have. The second line is the one to quote: 155 of the 164 that import. The
+changes that do not import are nearly all in the opcode table, whose other tables are built from it
+at import. The old tests' figures are theirs with nothing fetched: 100 cases an opcode of
+SingleStepTests join the quick loop once that is.
 
 Between the two lists every possible change to the files other than `_dispatch.py` was tried once,
 2,131 of them, and the misses were read; the new tests come from there. The closing list was drawn

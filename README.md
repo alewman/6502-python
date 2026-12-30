@@ -87,8 +87,8 @@ A test is only as good as the place its expected answers came from, so each is n
 | This repository's interrupt and stall tests | the NESdev wiki's description, written out cycle by cycle | the code does what the description says | that the description is the chip; machines built on this core test that with hardware test programs |
 | `tests/test_readability.py` | the manuals' own page layout | every handler cites the page its rule is on | that the rule was read correctly |
 
-Results: all cases of every row pass. The whole suite is 2,208 tests, 0 skipped, on PyPy 3.11
-and CPython 3.14 (commit `a55e10f`, 2026-12-28). The two Dormann programs and SingleStepTests
+Results: all cases of every row pass. The whole suite is 4,732 tests, 0 skipped, on PyPy 3.11;
+on CPython 3.14 the quick loop's 4,217 pass too (2026-12-30). The two Dormann programs and SingleStepTests
 were each checked to fail on a deliberately broken core (docs/validation.md, "Results"), to
 show they can fail; no such run is recorded for the other rows.
 [docs/status.md](docs/status.md) has every command and count;
@@ -96,7 +96,7 @@ show they can fail; no such run is recorded for the other rows.
 disagree and which one the core follows, and the limits.
 
 ```console
-python -m pytest -m "not slow"         # the quick loop, about 15 s; 6 s before the fetches
+python -m pytest -m "not slow"         # the quick loop, under a minute
 python scripts/fetch_test_vectors.py   # SingleStepTests: 2.2 GB; needs 3.1 GB free
 python scripts/fetch_dormann_tests.py  # Dormann and Clark; the decimal test needs cc65
 python -m pytest -m slow               # every case: minutes; PyPy is fastest
