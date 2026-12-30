@@ -208,6 +208,11 @@ class CPUFrame:
             polled = self._requests
         else:
             self._polled = None
+            if polled & NO_POLL:
+                # The step before did not poll, so nothing is taken, whatever a
+                # restored state says is requested (docs/cpu-state.md).
+                self._polled_i = None
+                return 0
         if polled & NMI_LATCH:
             return NMI_LATCH
         polled_i = self._polled_i

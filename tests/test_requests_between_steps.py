@@ -11,7 +11,8 @@ import itertools
 
 import pytest
 
-from sixfiveohtwo import CPUState
+from sixfiveohtwo import BoundaryKind, CPUState
+from sixfiveohtwo.debug import next_boundary
 from tests.conftest import Host
 
 NMI, IRQ, NEXT = 0x0400, 0x0300, 0x0201
@@ -72,6 +73,29 @@ def test_a_request_between_steps(action: str) -> None:
             assert cpu.pc == (_goes(nmi, irq, nmi) if nmi or irq else NEXT + 1), state
         else:
             assert cpu.pc == _goes(saw_nmi, saw_irq, nmi), state
+
+
+def test_every_state_that_can_be_written_down_takes_what_next_boundary_says() -> None:
+    """Hand-made states too: one with ``skipped_poll`` set and a request that ``polled_*`` does
+    not mention takes nothing (docs/cpu-state.md), though the core never captures such a state."""
+    seen = (None, False, True)
+    for irq, nmi, skipped, i in itertools.product((False, True), repeat=4):
+        for saw_irq, saw_nmi, saw_i in itertools.product(seen, repeat=3):
+            state = CPUState(
+                pc=0x0200, p=0x24 if i else 0x20, s=0xFF,
+                maskable_interrupt_pending=irq, non_maskable_interrupt_pending=nmi,
+                polled_maskable_interrupt=saw_irq, polled_non_maskable_interrupt=saw_nmi,
+                polled_i=saw_i, skipped_poll=skipped,
+            )  # fmt: skip
+            machine = _machine(False, False, False, False, False)
+            machine.cpu.restore_state(state)
+            kind = next_boundary(state)
+            if skipped:
+                assert kind is BoundaryKind.INSTRUCTION
+            machine.step()
+            wanted = _goes(kind is BoundaryKind.NMI, kind is BoundaryKind.IRQ, nmi)
+            assert machine.cpu.pc == wanted, state
+            assert machine.cpu.capture_state().polled_i is None, state
 
 
 def test_a_reset_can_be_taken_back() -> None:

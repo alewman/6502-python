@@ -164,6 +164,10 @@ family's reference core, and made correct to the bus cycle.
   stop at a watched byte; before, only the later steps were looked at. `over` stops
   at a JAM and says so, where it idled through 1,000,000 steps. `010` is ten, and
   `0b11` and `0o17` are no longer numbers.
+- A restored `CPUState` with `skipped_poll` set, a request pending and that request's
+  `polled_*` field `None` took the interrupt at once; it takes nothing at that boundary,
+  as docs/cpu-state.md says. The core never captures such a state, so only one made by
+  hand is affected.
 - The README and SECURITY.md said the package was on PyPI; it is not. The
   install instructions are from a checkout until it is published.
 - The repository description claimed the Dormann decimal test as a passed
