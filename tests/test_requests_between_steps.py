@@ -145,3 +145,27 @@ def test_a_change_during_the_last_cycle_comes_after_the_poll(
     state = cpu.capture_state()
     assert getattr(state, f"{name}_pending") is (action == "on")
     assert getattr(state, f"polled_{name}") is (action == "off")
+
+
+@pytest.mark.parametrize("when", ["last cycle", "cycle before", "between steps"])
+def test_an_nmi_cleared_after_its_poll_is_still_taken_unless_between_steps(when: str) -> None:
+    """clear_non_maskable_interrupt: called in the last cycle, it is too late for that poll."""
+    machine = Host((0xA5, 0x40, 0xEA))  # LDA $40, three cycles
+    machine.load(0xFFFA, (0x00, 0x04))
+    cpu = machine.cpu
+    old_read = cpu.read_byte
+
+    def read(address: int) -> int:
+        if address == 0x0200:
+            cpu.request_non_maskable_interrupt()
+        if address == {"last cycle": 0x40, "cycle before": 0x0201}.get(when):
+            cpu.clear_non_maskable_interrupt()
+        return old_read(address)
+
+    cpu.read_byte = read
+    machine.step()
+    if when == "between steps":
+        cpu.clear_non_maskable_interrupt()
+    assert not cpu.non_maskable_interrupt_pending
+    machine.step()
+    assert cpu.pc == (NMI if when == "last cycle" else 0x0203)

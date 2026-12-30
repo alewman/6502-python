@@ -299,7 +299,12 @@ class CPUFrame:
             self._polled = polled | NMI_LATCH
 
     def clear_non_maskable_interrupt(self) -> None:
-        """Cancel a latched NMI that has not yet been taken, even one already polled."""
+        """Cancel a latched NMI that has not yet been taken.
+
+        Between steps that is even one already polled. From a bus callback in
+        an instruction's last cycle it comes after that instruction's poll: an
+        NMI latched before the cycle stays polled, and the next boundary takes it.
+        """
         self._request(self._requests & ~NMI_LATCH)
         if self._polled is not None:
             self._polled &= ~NMI_LATCH
