@@ -160,6 +160,10 @@ family's reference core, and made correct to the bus cycle.
 
 ### Fixed
 
+- Debugger console: `continue` from a breakpoint, and `over` in the call's own step,
+  stop at a watched byte; before, only the later steps were looked at. `over` stops
+  at a JAM and says so, where it idled through 1,000,000 steps. `010` is ten, and
+  `0b11` and `0o17` are no longer numbers.
 - The README and SECURITY.md said the package was on PyPI; it is not. The
   install instructions are from a checkout until it is published.
 - The repository description claimed the Dormann decimal test as a passed

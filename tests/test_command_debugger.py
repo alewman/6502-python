@@ -12,6 +12,7 @@ from io import StringIO
 import pytest
 
 from sixfiveohtwo import CommandDebugger, CommandError, CommandResult, DebugSession
+from sixfiveohtwo.console import parse_number
 from tests.conftest import Host
 
 VECTORS = (0x00, 0x04, 0x00, 0x05, 0x00, 0x03)  # NMI $0400, RESET $0500, IRQ $0300
@@ -253,3 +254,35 @@ def test_public_values_are_validated() -> None:
         CommandResult(["line"])  # type: ignore[arg-type]
     with pytest.raises(ValueError, match="bool"):
         CommandResult(quit=1)  # type: ignore[arg-type]
+
+
+def test_over_stops_when_the_call_itself_touches_a_watched_byte() -> None:
+    machine, debugger = _debugger(track_accesses=True)
+    debugger.execute("watch 0x1FF w")  # JSR pushes the return address's high byte here
+    lines = debugger.execute("over").lines
+    assert machine.cpu.pc == 0x0300
+    assert lines[1] == "stopped=watchpoint steps=1 instructions=1 cycles=6 PC=0300 w 01FF=02"
+
+
+def test_continue_off_a_breakpoint_sees_a_watched_byte_in_its_first_step() -> None:
+    machine, debugger = _debugger(track_accesses=True)
+    debugger.execute("break 0x200")
+    debugger.execute("watch 0x1FF w")
+    lines = debugger.execute("continue").lines
+    assert (machine.cpu.pc, len(lines)) == (0x0300, 2)
+    assert lines[1] == "stopped=watchpoint steps=1 instructions=1 cycles=6 PC=0300 w 01FF=02"
+
+
+def test_over_stops_at_a_jam_and_says_so() -> None:
+    machine, debugger = _debugger()
+    machine.load(0x0300, (0x02,))
+    lines = debugger.execute("over").lines
+    assert lines[1].startswith("stopped=halted steps=0 ")
+    assert machine.cpu.halted
+    assert len(debugger.session.history) == 2  # the JSR and the JAM, nothing idled through
+
+
+def test_a_leading_zero_is_decimal() -> None:
+    assert [parse_number(text) for text in ("010", "0x10", "0X10", "$10")] == [10, 16, 16, 16]
+    with pytest.raises(CommandError, match="must be an integer"):
+        parse_number("0b11")

@@ -67,7 +67,10 @@ _REGISTERS = {"A": 0xFF, "X": 0xFF, "Y": 0xFF, "S": 0xFF, "P": 0xFF, "PC": 0xFFF
 
 def _number(text: str, name: str, *, maximum: int | None = None) -> int:
     try:
-        value = int(text[1:], 16) if text.startswith("$") else int(text, 0)
+        if text.startswith("$"):
+            value = int(text[1:], 16)
+        else:
+            value = int(text, 16 if text[:2].lower() == "0x" else 10)
     except ValueError as exc:
         raise CommandError(f"{name} must be an integer") from exc
     if value < 0 or (maximum is not None and value > maximum):
@@ -323,7 +326,12 @@ class CommandDebugger:
             return self._step([])
         # Run the subroutine through: stop when control is back at the
         # instruction after the JSR with the stack where it was.
-        lines = [self.format_record(session.step())]
+        record = session.step()
+        lines = [self.format_record(record)]
+        watched = self._watch_stop(record)
+        if watched is not None:
+            lines.append(watched)
+            return CommandResult((*lines, *self.format_state(session.target.capture_state())))
         for _ in range(1_000_000):
             now = session.target.capture_state()
             now_pc = session.program_address(now)
@@ -332,7 +340,7 @@ class CommandDebugger:
             if now_pc in session.breakpoints:
                 lines.append(f"breakpoint at {self.format_address(now_pc)}")
                 break
-            result = session.run(max_steps=1, stop_on_halt=False)
+            result = session.run(max_steps=1)
             if result.reason is not StopReason.STEP_LIMIT:
                 lines.append(self.format_run(result))
                 break
@@ -347,10 +355,26 @@ class CommandDebugger:
         # run() stops before a breakpoint without moving, so step off one first.
         session = self.session
         if session.program_address(session.target.capture_state()) in session.breakpoints:
-            lines.append(self.format_record(session.step()))
+            record = session.step()
+            lines.append(self.format_record(record))
+            watched = self._watch_stop(record)
+            if watched is not None:
+                return CommandResult((*lines, watched))
             steps -= 1
         lines.append(self.format_run(session.run(max_steps=steps)))
         return CommandResult(tuple(lines))
+
+    def _watch_stop(self, record: StepRecord) -> str | None:
+        """The line that reports a step taken outside ``run()`` if it touched a watched byte."""
+        hits = self.session._watch_hits(record)
+        if not hits:
+            return None
+        instructions = 1 if record.kind is self.session.record_type.instruction_kind else 0
+        return self.format_run(
+            RunResult(
+                StopReason.WATCHPOINT, 1, instructions, record.cycles, record.after, record, hits
+            )
+        )
 
     def _set(self, arguments: list[str]) -> CommandResult:
         self._arity("set", arguments, 2)
