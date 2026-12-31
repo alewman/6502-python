@@ -1,11 +1,40 @@
 <!-- SPDX-License-Identifier: MIT -->
 # Random faults: what the quick tests notice
 
-`scripts/random_faults.py` changes one token of the package at random, runs the quick tests
+`scripts/random_faults.py` changes one thing in the package at random, runs the quick tests
 (`pytest -m "not slow"`, nothing fetched) and says what they noticed. It measures the tests, not
-the core: a missed change is either one that nothing can see or a gap in the tests.
+the core: a missed change is either one that nothing can see or a gap in the tests. Since
+2026-12-31 two kinds of change are in one list: one token (an operator, a number, `and` for `or`),
+and a slip of thought (a statement removed, a name or an attribute taken for the one most like it).
 
-## The figures
+## The figures, both kinds of change (2026-12-31)
+
+| List | Tests | Caught | Missed | Does not import |
+| --- | --- | ---: | ---: | ---: |
+| seed 20270105, 100 changes, the first list | as at `789f992`, the round below | 79 | 1 | 20 |
+| the same 100 | as at `e309030` | 48 | 32 | 20 |
+| **seed 31122029, 200 changes, drawn once after the new tests** | with the new tests | **168** | **5** | 27 |
+| the same 200 | as at `789f992` | 168 | 5 | 27 |
+| the same 200 | as at `e309030` | 124 | 49 | 27 |
+
+Out of 5,088 possible changes (5,082 for the first list); CPython 3.13 on Linux; the control passed
+before and after each list. The new tests (`test_left_behind.py`) do not show in the closing list:
+they answer 21 changes found by trying every slip of thought once, and the list met none of
+them. What was left before was rare, but not harmless: a branch that remembered an earlier
+instruction's stall, `polled_i` left after an entry, a divergence with the wrong record on one side.
+Reading the misses also showed one fault of the core: a state with `skipped_poll` and a request
+pending took the interrupt at the next boundary, which [cpu-state.md](cpu-state.md) denies.
+
+The five misses change nothing that can be observed: two are `^` for `|` between bits that never
+meet (`_undocumented.py:88`, `_loads.py:73`), two remove a check whose error comes from the next
+one (`trace.py:212`, `:251`), and one only takes the longer way to the same check (`trace.py:350`).
+
+Every slip of thought and every token of `_dispatch.py` and `frame.py` has been tried once and the
+misses read (the other tokens in the round below), so the closing list is not independent of that
+reading. One of those left is this core's own answer: `note_stall()` called once and not again
+(`_control.py:37`), which [start-here.md](start-here.md) does not describe.
+
+## The figures of 2026-12-30, tokens only
 
 | List | Tests | Caught | Missed | Does not import |
 | --- | --- | ---: | ---: | ---: |
@@ -42,10 +71,11 @@ All 9 misses of the closing list change nothing that can be observed:
 | `test_requests_between_steps.py` | [cpu-state.md](cpu-state.md) and start-here.md, "Reset and interrupts": the four request methods from every state the poll can leave |
 | `test_undocumented.py` | [undocumented-behavior.md](undocumented-behavior.md): SLO, RLA, SRE, RRA, DCP and ISC beside the two documented instructions each stands for, the others from their description |
 | `test_disasm_listing.py` | a listing of the 256 opcodes, typed out and then compared cell by cell with PM Appendix D (pp. D-2 to D-5) and NMS (p. 1 and each opcode's own table) on 2026-12-30: no cell was wrong |
+| `test_left_behind.py` | start-here.md "Reset and interrupts", cpu-state.md, [trace-schema.md](trace-schema.md): what a step, a stall or a state must not leave for the next |
 | `test_tool_limits.py` | the limits that the messages, the help and docs/ state. The console's exact lines have no source but the console, and are marked "as printed" |
 
 ## What this does not measure
 
-- One-token changes only. A rule that is missing altogether, or wrong in the corpus and in the
+- Changes in one place only. A rule that is missing altogether, or wrong in the corpus and in the
   documents here too, is not found this way.
 - Dormann's and Clark's programs and the full corpus are not in the quick tests and took no part.
