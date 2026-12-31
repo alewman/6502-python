@@ -15,7 +15,7 @@ import pytest
 
 from sixfiveohtwo import MOS6502, CPUState
 from sixfiveohtwo.console import CommandDebugger
-from sixfiveohtwo.debug import DebugSession, StepRecord
+from sixfiveohtwo.debug import BoundaryKind, DebugSession, StepRecord, next_boundary
 from sixfiveohtwo.frame import IRQ_LINE, CPUFrame
 from sixfiveohtwo.trace import (
     compare_step_records,
@@ -23,7 +23,7 @@ from sixfiveohtwo.trace import (
     step_record_from_dict,
     step_record_to_dict,
 )
-from tests.test_interrupt_polling import NMI_HANDLER, ScriptedHost
+from tests.test_interrupt_polling import IRQ_HANDLER, NMI_HANDLER, ScriptedHost
 
 Act = Callable[[MOS6502], None]
 IRQ: Act = MOS6502.request_maskable_interrupt
@@ -149,6 +149,29 @@ def test_unwatch_takes_the_watchpoint_away() -> None:
     assert set(session.watchpoints) == {0x10}
     debugger.execute("unwatch 0x10")
     assert not session.watchpoints
+
+
+@pytest.mark.parametrize("old_i", [None, False, True])
+@pytest.mark.parametrize(("irq", "nmi"), [(True, False), (False, True), (True, True)])
+def test_a_state_that_skipped_the_poll_takes_nothing_at_the_next_boundary(
+    irq: bool, nmi: bool, old_i: bool | None
+) -> None:
+    """docs/cpu-state.md ``skipped_poll``; trace-schema.md puts it before the requests."""
+    state = CPUState(
+        pc=0x0200,
+        s=0xFF,
+        p=0x20,
+        skipped_poll=True,
+        maskable_interrupt_pending=irq,
+        non_maskable_interrupt_pending=nmi,
+        polled_i=old_i,
+    )
+    machine = ScriptedHost(())
+    machine.cpu.restore_state(state)
+    assert machine.cpu.capture_state() == state
+    assert next_boundary(state) is BoundaryKind.INSTRUCTION
+    assert machine.step() == 2 and machine.cpu.pc == 0x0201
+    assert machine.step() == 7 and machine.cpu.pc == (NMI_HANDLER if nmi else IRQ_HANDLER)
 
 
 def test_over_stays_where_a_breakpoint_or_a_watchpoint_stopped_it() -> None:
