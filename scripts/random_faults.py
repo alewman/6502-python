@@ -1,17 +1,20 @@
 # SPDX-License-Identifier: MIT
-"""Measure the quick tests: change one token of the package at random, run them, and say what they
+"""Measure the quick tests: change one thing in the package at random, run them, and say what they
 notice.
 
     python scripts/random_faults.py 31122026 200          # seed, how many
     python scripts/random_faults.py 31122026 200 --list   # only show the changes
     python scripts/random_faults.py 1 50 --file _alu.py   # from one file only
 
-A change is a comparison, an arithmetic or logic operator, ``and``/``or``, ``not``, ``min``/``max``,
-``any``/``all``, ``True``/``False`` or ``continue`` turned into a neighbour, or an integer made one
-larger, one smaller or half as large. Annotations are left alone. The same seed on the same source
-draws the same list.
+Two kinds of change are in one list. A token: a comparison, an arithmetic or logic operator,
+``and``/``or``, ``not``, ``min``/``max``, ``any``/``all``, ``True``/``False`` or ``continue`` turned
+into a neighbour, or an integer made one larger, one smaller or half as large, or a fraction doubled
+or halved. A slip of thought: a statement removed (a call, an assignment, a return, a raise, a
+break), or, in a condition or in the arguments of a call, a name replaced by the one most like it in
+the same function, or an attribute by the one most like it in the same file.
+Annotations are left alone. The same seed on the same source draws the same list.
 
-Each change runs in a copy of the repository without the fetched corpora. The verdicts:
+Each change runs in a copy of the repository without what is fetched. The verdicts:
 
     CAUGHT      a test failed; the line names the first one
     MISSED      every test passed
@@ -25,9 +28,11 @@ from __future__ import annotations
 
 import argparse
 import ast
+import difflib
 import io
 import os
 import random
+import resource
 import shutil
 import subprocess
 import sys
@@ -39,8 +44,9 @@ from queue import SimpleQueue
 
 ROOT = Path(__file__).resolve().parent.parent
 PACKAGE = Path("src/sixfiveohtwo")
-SECONDS = 60  # far more than the quick tests need
-#: Not copied: what the fetch scripts bring (.gitignore), and what a run leaves behind.
+SECONDS = 120  # far more than the quick tests need
+MEMORY = 4 << 30  # bytes, for a change that never stops collecting
+#: Not copied: see .gitignore.
 LEFT_OUT = {
     ".git", ".venv", "venv", "reference", "tests/6502_test_vectors", "tests/dormann",
 }  # fmt: skip
@@ -59,7 +65,7 @@ NAMES = {
     "min": ["max"], "max": ["min"], "any": ["all"], "continue": ["pass"],
 }  # fmt: skip
 
-Change = tuple[str, int, int, str, str]  # file, line, column, old token, new token
+Change = tuple[str, int, int, str, str]  # file, line, column (in characters), old text, new text
 
 
 def annotations(tree: ast.AST) -> set[tuple[int, int]]:
@@ -76,6 +82,8 @@ def annotations(tree: ast.AST) -> set[tuple[int, int]]:
 
 
 def numbers(text: str) -> list[str]:
+    if not text.lower().startswith("0x") and ("." in text or "e" in text):
+        return [str(float(text) * 2 or 1.0), str(float(text) / 2)]
     value = int(text, 0)
     show = hex if text.lower().startswith("0x") else str
     out = [show(value + 1)]
@@ -89,7 +97,7 @@ def numbers(text: str) -> list[str]:
 def replacements(token: tokenize.TokenInfo, before: tokenize.TokenInfo) -> list[str]:
     text = token.string
     if token.type == tokenize.OP:
-        if text == "*" and before.string in "(,{[":
+        if text in ("*", "**") and before.string in "(,{[":
             return []  # an unpacking or a keyword-only mark
         if text == "-" and before.type == tokenize.OP and before.string not in ")]":
             return [""]  # a sign
@@ -99,17 +107,73 @@ def replacements(token: tokenize.TokenInfo, before: tokenize.TokenInfo) -> list[
     return numbers(text) if token.type == tokenize.NUMBER else []
 
 
+def like(name: str, others: set[str]) -> list[str]:
+    """The name a tired hand would have written instead, if there is one."""
+    return difflib.get_close_matches(name, sorted(others - {name}), n=1, cutoff=0.5)
+
+
+def thoughts(tree: ast.Module, source: str) -> list[tuple[int, int, str, str]]:
+    """Statements removed and names mistaken: line, column, old text, new text."""
+    out = []
+    lines = source.splitlines()
+
+    def add(node: ast.AST, new: str) -> None:
+        column = len(lines[node.lineno - 1].encode()[: node.col_offset].decode())
+        out.append((node.lineno, column, ast.get_source_segment(source, node), new))
+
+    attributes = {n.attr for n in ast.walk(tree) if isinstance(n, ast.Attribute)}
+    seen = set()
+    for function in ast.walk(tree):
+        if not isinstance(function, ast.FunctionDef):
+            continue
+        names = {n.arg for n in ast.walk(function.args) if isinstance(n, ast.arg)} | {
+            n.id
+            for n in ast.walk(function)
+            if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Store)
+        }
+        names.discard("self")
+        for node in ast.walk(function):
+            if node in seen:
+                continue  # an inner function's, met before
+            seen.add(node)
+            gone = (ast.Assign, ast.AugAssign, ast.Return, ast.Raise, ast.Break, ast.Delete)
+            text = isinstance(node, ast.Expr) and isinstance(node.value, ast.Constant)
+            if isinstance(node, gone) or (isinstance(node, ast.Expr) and not text):
+                add(node, "pass")
+            places = []
+            if isinstance(node, ast.If | ast.While | ast.IfExp):
+                places = [node.test]
+            elif isinstance(node, ast.Call):
+                places = [*node.args, *(k.value for k in node.keywords)]
+            for place in places:
+                for inner in ast.walk(place):
+                    if isinstance(inner, ast.Name) and inner.id in names:
+                        for new in like(inner.id, names):
+                            add(inner, new)
+                    elif isinstance(inner, ast.Attribute):
+                        for new in like(inner.attr, attributes):
+                            add(inner, f"{ast.get_source_segment(source, inner.value)}.{new}")
+    return sorted(set(out))
+
+
 def changes() -> list[Change]:
     out = []
-    for path in sorted((ROOT / PACKAGE).glob("*.py"), key=lambda path: path.name):
+    for path in sorted((ROOT / PACKAGE).rglob("*.py")):
+        name = path.relative_to(ROOT / PACKAGE).as_posix()
         source = path.read_text(encoding="utf-8")
-        skipped = annotations(ast.parse(source))
-        tokens = list(tokenize.generate_tokens(io.StringIO(source).readline))
+        tree = ast.parse(source)
+        skipped = annotations(tree)
+        tokens = [
+            token
+            for token in tokenize.generate_tokens(io.StringIO(source).readline)
+            if token.type not in (tokenize.NL, tokenize.COMMENT)
+        ]
         for before, token in zip([tokens[-1], *tokens], tokens, strict=False):
             if token.start in skipped:
                 continue
-            place = (path.name, *token.start, token.string)
+            place = (name, *token.start, token.string)
             out += [(*place, new) for new in replacements(token, before) if new != token.string]
+        out += [(name, *thought) for thought in thoughts(tree, source)]
     return out
 
 
@@ -120,7 +184,8 @@ def left_out(folder: str, names: list[str]) -> list[str]:
 
 def run(copy: Path, *arguments: str) -> subprocess.CompletedProcess | None:
     """Python in the copy; None if it hangs."""
-    environment = os.environ | {"PYTHONDONTWRITEBYTECODE": "1", "PYTHONPATH": str(copy / "src")}
+    path = os.pathsep.join(filter(None, (str(copy / "src"), os.environ.get("PYTHONPATH"))))
+    environment = os.environ | {"PYTHONDONTWRITEBYTECODE": "1", "PYTHONPATH": path}
     command = [sys.executable, *arguments]
     try:
         return subprocess.run(
@@ -158,12 +223,11 @@ def judge(change: Change, copies: SimpleQueue) -> tuple[str, str]:
     path = copy / PACKAGE / name
     source = path.read_text(encoding="utf-8")
     try:
-        lines = source.splitlines(keepends=True)
-        text = lines[line - 1]
-        assert text[column:].startswith(old)
-        lines[line - 1] = text[:column] + new + text[column + len(old) :]
-        path.write_text("".join(lines), encoding="utf-8")
-        module = f"{PACKAGE.name}.{path.stem}".removesuffix(".__init__")
+        start = sum(len(text) for text in source.splitlines(keepends=True)[: line - 1]) + column
+        assert source.startswith(old, start)
+        path.write_text(source[:start] + new + source[start + len(old) :], encoding="utf-8")
+        module = f"{PACKAGE.name}/{name}".removesuffix(".py").removesuffix("/__init__")
+        module = module.replace("/", ".")
         imported = run(copy, "-c", f"import {PACKAGE.name}, {module}")
         if imported is None:
             return "NOT JUDGED", f"the import gave no answer in {SECONDS} s"
@@ -194,10 +258,14 @@ def main() -> int:
     if not possible or options.count < 1:
         sys.exit("NOT JUDGED: nothing to change")
     drawn = random.Random(options.seed).sample(possible, min(options.count, len(possible)))
-    names = [f"{n}:{line}:{at}: {old} -> {new or 'nothing'}" for n, line, at, old, new in drawn]
+    names = [
+        f"{n}:{line}:{at}: {' '.join(old.split())} -> {new or 'nothing'}"
+        for n, line, at, old, new in drawn
+    ]
     if options.list:
         print("\n".join(names))
         return 0
+    resource.setrlimit(resource.RLIMIT_AS, (MEMORY, resource.getrlimit(resource.RLIMIT_AS)[1]))
     with tempfile.TemporaryDirectory() as folder:
         copies: SimpleQueue = SimpleQueue()
         for number in range(options.workers):
