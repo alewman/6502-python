@@ -16,18 +16,27 @@ and a slip of thought (a statement removed, a name or an attribute taken for the
 | **seed 31122029, 200 changes, drawn once after the new tests** | with the new tests | **168** | **5** | 27 |
 | the same 200 | as at `789f992` | 168 | 5 | 27 |
 | the same 200 | as at `e309030` | 124 | 49 | 27 |
+| seed 31122029 again, 200 changes, on this repository's source (`f6a1890`) | with the new tests | 165 | 6 | 29 |
 
-Out of 5,088 possible changes (5,082 for the first list); CPython 3.13 on Linux; the control passed
-before and after each list. The new tests (`test_left_behind.py`) do not show in the closing list:
-they answer 21 changes found by trying every slip of thought once, and the list met none of
-them. What was left before was rare, but not harmless: a branch that remembered an earlier
+The last line was run where the package is kept: 5,128 possible changes, CPython 3.14.4. The lines
+above it are the author's, on their own copy, out of 5,088 possible changes (5,082 for the first
+list), CPython 3.13: `789f992` is that copy's commit of the first round, here `1de4a39`, and
+its `console.py` is the one before `bf7e828`, so the same seed draws another list here. All on
+Linux; the control passed before and after each list.
+
+The new tests (`test_left_behind.py`) do not show in the author's closing list: they answer 21
+changes found by trying every slip of thought once, and the list met none of them. What was left before was rare, but not harmless: a branch that remembered an earlier
 instruction's stall, `polled_i` left after an entry, a divergence with the wrong record on one side.
 Reading the misses also showed one fault of the core: a state with `skipped_poll` and a request
-pending took the interrupt at the next boundary, which [cpu-state.md](cpu-state.md) denies.
+pending took the interrupt at the next boundary, which [cpu-state.md](cpu-state.md) denies. It had
+been found and mended here the day before (`8f97d97`).
 
-The five misses change nothing that can be observed: two are `^` for `|` between bits that never
-meet (`_undocumented.py:88`, `_loads.py:73`), two remove a check whose error comes from the next
+The five misses of the author's list change nothing that can be observed: two are `^`
+for `|` between bits that never meet (`_undocumented.py:88`, `_loads.py:73`), two remove a check whose error comes from the next
 one (`trace.py:212`, `:251`), and one only takes the longer way to the same check (`trace.py:350`).
+Nor do the six of the last line: five are `^` for `|` between bits that never meet (`_loads.py:92`,
+`_undocumented.py:32`, `:108`, `:127`, `:147`), and `console.py:464` prints `maximum` where it
+equals `minimum`.
 
 Every slip of thought and every token of `_dispatch.py` and `frame.py` has been tried once and the
 misses read (the other tokens in the round below), so the closing list is not independent of that

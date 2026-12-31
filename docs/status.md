@@ -47,9 +47,18 @@ of `e309030` with nothing fetched: of a closing list of 200 one-token changes (s
 It caught 101 before the new tests. The list is not independent: the tests were written after an
 exhaustive reading of the misses in the same source.
 
-Not run: the slow tests on CPython since the mends; the random faults again on this source, where
-the same seed draws another list, because `console.py` and `frame.py` have changed; Dormann's and
-Clark's programs and the full corpus against the random faults.
+On 2026-12-31 the fault script learned a second kind of change (a statement removed, a name mistaken
+for the one most like it) and `tests/test_left_behind.py` was added, 21 tests; `src/` is unchanged.
+At `f6a1890`:
+
+| Check | Interpreter | Count |
+| --- | --- | --- |
+| Quick loop, nothing fetched | CPython 3.14.4 and PyPy 3.11 | 3,726 passed, 512 skipped, 515 deselected, on each |
+| Quick loop, fixtures fetched | CPython 3.14.4 and PyPy 3.11 | 4,238 passed, 515 deselected, on each |
+| `pytest -m slow` | CPython 3.14.4 and PyPy 3.11 | 515 passed, 0 skipped, on each (4 min 52 s; 3 min 13 s): the full corpus (2,560,000 cases a set), Dormann's functional test at its success trap `$3469`, Clark's decimal test with ERROR = 0, and the committed cases equal to a fresh derivation |
+| `python scripts/random_faults.py 31122029 200`, nothing fetched | CPython 3.14.4 | 165 caught, 6 missed, all six equivalent, 29 do not import |
+
+Not run: Dormann's and Clark's programs and the full corpus against the random faults.
 
 Before 2026-12-28 the full suite was not rerun after `828b619`. The six commits from there to `e434b65`
 add licence header lines to code and tests, change documents, and change
