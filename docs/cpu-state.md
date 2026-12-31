@@ -18,6 +18,10 @@ without calling the host's bus.
 | `polled_non_maskable_interrupt` | the same for the NMI latch |
 | `skipped_poll` | the last step was BRK, an interrupt entry or reset, which do not poll: the next boundary takes nothing |
 
+After a step that did not poll, a request that stands is written with its polled field `false`, not
+`null`: it was not seen. A state that says `skipped_poll` with a request and `null` takes nothing at the
+next boundary either.
+
 The four `polled`/`skipped` fields are the internal state a register dump
 does not show. The chip polls in an instruction's last cycle, so for one
 boundary the decision uses what the poll saw: the old I after CLI, SEI or
